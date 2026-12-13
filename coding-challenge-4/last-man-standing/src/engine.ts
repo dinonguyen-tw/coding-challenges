@@ -53,6 +53,16 @@ export function createEngine(dataDir: string): Engine {
   }
 
   return {
+    check(o: Order): Reason | null {
+      const day = typeof o.created_at === "string" ? toDay(o.created_at) : NaN;
+      const bad = checkInput(data, o, day);
+      if (bad) return bad;
+      for (const a of [o.from, o.to]) {
+        const p = toPlace(data, a, day);
+        if (typeof p === "string") return p;
+      }
+      return null;
+    },
     quote(order: Order): Quote {
       const first = seen.get(order.order_id);
       if (first) return { ...first, duplicate: true };

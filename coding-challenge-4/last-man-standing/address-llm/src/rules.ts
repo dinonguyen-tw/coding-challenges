@@ -109,8 +109,11 @@ export function parseRules(gz: Gazetteer, text: string): RulesVerdict {
   });
   if (rows.length === 1) return { kind: "exact", place: { province, district: rows[0]!.district, ward: rows[0]!.ward } };
 
-  // New format: no district in the text and exactly one new ward of this province.
-  if (districtNames.size === 0) {
+  // New format: exactly one new ward of this province, and no district in the text, unless that "district" is the
+  // same name without a unit word (a name that is both an old district and a new ward, e.g. after the merger).
+  const newWardNames = new Set((gz.newWards.get(province) ?? []).map(bare));
+  const onlyWardLike = !numDistrict && districtHits.every((h) => h.role === "any" && newWardNames.has(bare(h.name)));
+  if (districtNames.size === 0 || onlyWardLike) {
     const wards = (gz.newWards.get(province) ?? []).filter((w) => findName(tokens, w, used).some((h) => h.role === "ward" || h.role === "any"));
     if (wards.length === 1) return { kind: "exact", place: { province, district: null, ward: wards[0]! } };
   }
