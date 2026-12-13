@@ -1,0 +1,103 @@
+{"id": "A001", "text": "45 Hàng Bạc, Hoàn Kiếm, Hà Nội", "tag": "clean", "expect": {"province": "Hà Nội", "district": "Hoàn Kiếm", "ward": "Hàng Bạc"}}
+{"id": "A002", "text": "12 Hàng Đào, Q. Hoàn Kiếm, TP Hà Nội", "tag": "clean", "expect": {"province": "Hà Nội", "district": "Hoàn Kiếm", "ward": "Hàng Đào"}}
+{"id": "A003", "text": "p ben thanh q1 tphcm", "tag": "abbrev", "expect": {"province": "Hồ Chí Minh", "district": "Quận 1", "ward": "Bến Thành"}}
+{"id": "A004", "text": "Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh", "tag": "clean", "expect": {"province": "Hồ Chí Minh", "district": "Quận 1", "ward": "Bến Nghé"}}
+{"id": "A005", "text": "phường Sài Gòn, TP HCM", "tag": "abbrev", "expect": {"province": "Hồ Chí Minh", "district": null, "ward": "Sài Gòn"}}
+{"id": "A006", "text": "12 Nguyễn Trãi, Phường 2, Quận 5, TP.HCM", "tag": "clean", "expect": {"province": "Hồ Chí Minh", "district": "Quận 5", "ward": "Phường 2"}}
+{"id": "A007", "text": "TP HCM, Quận 7, P. Tân Phong", "tag": "reordered", "expect": {"province": "Hồ Chí Minh", "district": "Quận 7", "ward": "Tân Phong"}}
+{"id": "A008", "text": "88 Nguyễn Thị Thập, P.Tân Quy, Q.7, Hồ Chí Minh", "tag": "clean", "expect": {"province": "Hồ Chí Minh", "district": "Quận 7", "ward": "Tân Quy"}}
+{"id": "A009", "text": "phuong tan hung, ho chi minh", "tag": "no-diacritics", "expect": {"province": "Hồ Chí Minh", "district": null, "ward": "Tân Hưng"}}
+{"id": "A010", "text": "P. Phú Cường, TP. Thủ Dầu Một, Bình Dương", "tag": "clean", "expect": {"province": "Bình Dương", "district": "Thủ Dầu Một", "ward": "Phú Cường"}}
+{"id": "A011", "text": "Phường Thủ Dầu Một, TP Hồ Chí Minh", "tag": "clean", "expect": {"province": "Hồ Chí Minh", "district": null, "ward": "Thủ Dầu Một"}}
+{"id": "A012", "text": "Quang Vinh, Biên Hòa, Đồng Nai", "tag": "clean", "expect": {"province": "Đồng Nai", "district": "Biên Hòa", "ward": "Quang Vinh"}}
+{"id": "A013", "text": "phuong tran bien dong nai", "tag": "no-diacritics", "expect": {"province": "Đồng Nai", "district": null, "ward": "Trấn Biên"}}
+{"id": "A014", "text": "Thạch Thang, Hải Châu, Đà Nẵng", "tag": "clean", "expect": {"province": "Đà Nẵng", "district": "Hải Châu", "ward": "Thạch Thang"}}
+{"id": "A015", "text": "phuong hai chau, tp da nang", "tag": "no-diacritics", "expect": {"province": "Đà Nẵng", "district": null, "ward": "Hải Châu"}}
+{"id": "A016", "text": "Minh An, Hội An, Quảng Nam", "tag": "clean", "expect": {"province": "Quảng Nam", "district": "Hội An", "ward": "Minh An"}}
+{"id": "A017", "text": "Phường Hội An, Đà Nẵng", "tag": "clean", "expect": {"province": "Đà Nẵng", "district": null, "ward": "Hội An"}}
+{"id": "A018", "text": "Tân Phú, Đồng Xoài, Bình Phước", "tag": "clean", "expect": {"province": "Bình Phước", "district": "Đồng Xoài", "ward": "Tân Phú"}}
+{"id": "A019", "text": "phuong binh phuoc dong nai", "tag": "no-diacritics", "expect": {"province": "Đồng Nai", "district": null, "ward": "Bình Phước"}}
+{"id": "A020", "text": "Dương Đông, Phú Quốc, Kiên Giang", "tag": "clean", "expect": {"province": "Kiên Giang", "district": "Phú Quốc", "ward": "Dương Đông"}}
+{"id": "A021", "text": "đặc khu Phú Quốc, An Giang", "tag": "clean", "expect": {"province": "An Giang", "district": null, "ward": "Phú Quốc"}}
+{"id": "A022", "text": "xã Tân Lập, huyện Đan Phượng, Hà Nội", "tag": "clean", "expect": {"province": "Hà Nội", "district": "Đan Phượng", "ward": "Tân Lập"}}
+{"id": "A023", "text": "Cần Thơ", "tag": "clean", "expect": {"province": "Cần Thơ", "district": null, "ward": null}}
+{"id": "A024", "text": "HUẾ", "tag": "case", "expect": {"province": "Huế", "district": null, "ward": null}}
+{"id": "A025", "text": "Phường 12, Quận Gò Vấp, TP. Hồ Chí Minh", "tag": "clean", "expect": {"province": "Hồ Chí Minh", "district": "Gò Vấp", "ward": "Phường 12"}}
+{"id": "A026", "text": "Số 1 Đại Cồ Việt, Phường Bách Khoa, Quận Hai Bà Trưng, Hà Nội", "tag": "clean", "expect": {"province": "Hà Nội", "district": "Hai Bà Trưng", "ward": "Bách Khoa"}}
+{"id": "A027", "text": "ba ria vung tau", "tag": "no-diacritics", "expect": {"province": "Bà Rịa - Vũng Tàu", "district": null, "ward": null}}
+{"id": "A028", "text": "Thị trấn Củ Chi, Huyện Củ Chi, TP.HCM", "tag": "clean", "expect": {"province": "Hồ Chí Minh", "district": "Củ Chi", "ward": "Củ Chi"}}
+{"id": "A029", "text": "Xã Phước Kiển, Huyện Nhà Bè, Hồ Chí Minh", "tag": "clean", "expect": {"province": "Hồ Chí Minh", "district": "Nhà Bè", "ward": "Phước Kiển"}}
+{"id": "A030", "text": "HANG BAC HOAN KIEM HA NOI", "tag": "no-diacritics", "expect": {"province": "Hà Nội", "district": "Hoàn Kiếm", "ward": "Hàng Bạc"}}
+{"id": "A031", "text": "  ben nghe   quan 1  ho chi minh ", "tag": "no-diacritics", "expect": {"province": "Hồ Chí Minh", "district": "Quận 1", "ward": "Bến Nghé"}}
+{"id": "A032", "text": "Phường 4, Quận 3, TPHCM", "tag": "abbrev", "expect": {"province": "Hồ Chí Minh", "district": "Quận 3", "ward": "Phường 4"}}
+{"id": "A033", "text": "Nguyễn Văn A - 0909123456 - 10 Lê Lợi, P. Bến Thành, Q.1, TP.HCM", "tag": "noise", "expect": {"province": "Hồ Chí Minh", "district": "Quận 1", "ward": "Bến Thành"}}
+{"id": "A034", "text": "Tỉnh Lào Cai", "tag": "clean", "expect": {"province": "Lào Cai", "district": null, "ward": null}}
+{"id": "A035", "text": "Q.10, HCM", "tag": "abbrev", "expect": {"province": "Hồ Chí Minh", "district": "Quận 10", "ward": null}}
+{"id": "A036", "text": "hồ chí minh, q. bình thạnh, p.25", "tag": "reordered", "expect": {"province": "Hồ Chí Minh", "district": "Bình Thạnh", "ward": "Phường 25"}}
+{"id": "A037", "text": "Ben Thanh ward, District 1, Ho Chi Minh City", "tag": "english", "expect": {"province": "Hồ Chí Minh", "district": "Quận 1", "ward": "Bến Thành"}}
+{"id": "A038", "text": "Hai Phong city", "tag": "english", "expect": {"province": "Hải Phòng", "district": null, "ward": null}}
+{"id": "A039", "text": "Cantho", "tag": "run-together", "expect": {"province": "Cần Thơ", "district": null, "ward": null}}
+{"id": "A040", "text": "Hanoi, Vietnam", "tag": "english", "expect": {"province": "Hà Nội", "district": null, "ward": null}}
+{"id": "A041", "text": "Saigon Q1", "tag": "nickname", "expect": {"province": "Hồ Chí Minh", "district": "Quận 1", "ward": null}}
+{"id": "A042", "text": "District 7, HCMC", "tag": "english", "expect": {"province": "Hồ Chí Minh", "district": "Quận 7", "ward": null}}
+{"id": "A043", "text": "Giao về Sài Gòn giúp em", "tag": "nickname", "expect": {"province": "Hồ Chí Minh", "district": null, "ward": null}}
+{"id": "A044", "text": "HN, Hoàn Kiếm, Hàng Đào", "tag": "ambiguous-abbrev", "expect": {"province": "Hà Nội", "district": "Hoàn Kiếm", "ward": "Hàng Đào"}}
+{"id": "A045", "text": "Hà Lội, quận Hoàn Kiếm", "tag": "typo", "expect": {"province": "Hà Nội", "district": "Hoàn Kiếm", "ward": null}}
+{"id": "A046", "text": "Ho Chi Mnh, quan 7, tan phong", "tag": "typo", "expect": {"province": "Hồ Chí Minh", "district": "Quận 7", "ward": "Tân Phong"}}
+{"id": "A047", "text": "Da Nag, Hai Chau", "tag": "typo", "expect": {"province": "Đà Nẵng", "district": "Hải Châu", "ward": null}}
+{"id": "A048", "text": "Đà Lạt", "tag": "city-knowledge", "expect": {"province": "Lâm Đồng", "district": "Đà Lạt", "ward": null}}
+{"id": "A049", "text": "Nha Trang, Khánh Hoà", "tag": "partial", "expect": {"province": "Khánh Hòa", "district": "Nha Trang", "ward": null}}
+{"id": "A050", "text": "Vũng Tàu", "tag": "city-knowledge", "expect": {"province": "Bà Rịa - Vũng Tàu", "district": "Vũng Tàu", "ward": null}}
+{"id": "A051", "text": "Biên Hòa", "tag": "city-knowledge", "expect": {"province": "Đồng Nai", "district": "Biên Hòa", "ward": null}}
+{"id": "A052", "text": "Phố cổ Hội An, Quảng Nam", "tag": "partial", "expect": {"province": "Quảng Nam", "district": "Hội An", "ward": null}}
+{"id": "A053", "text": "Hạ Long, QN", "tag": "ambiguous-abbrev", "expect": {"province": "Quảng Ninh", "district": "Hạ Long", "ward": null}}
+{"id": "A054", "text": "Q.Gò Vấp F12 SG", "tag": "nickname", "expect": {"province": "Hồ Chí Minh", "district": "Gò Vấp", "ward": "Phường 12"}}
+{"id": "A055", "text": "F12 Q.Go Vap TPHCM", "tag": "no-commas", "expect": {"province": "Hồ Chí Minh", "district": "Gò Vấp", "ward": "Phường 12"}}
+{"id": "A056", "text": "xa tan lap huyen dan phuong ha noi", "tag": "no-commas", "expect": {"province": "Hà Nội", "district": "Đan Phượng", "ward": "Tân Lập"}}
+{"id": "A057", "text": "PhuongBenThanhQuan1TPHCM", "tag": "run-together", "expect": {"province": "Hồ Chí Minh", "district": "Quận 1", "ward": "Bến Thành"}}
+{"id": "A058", "text": "Thu Duc, Sai Gon", "tag": "nickname", "expect": {"province": "Hồ Chí Minh", "district": "Thủ Đức", "ward": null}}
+{"id": "A059", "text": "Quận Bình Thạnh, Sài Gòn", "tag": "nickname", "expect": {"province": "Hồ Chí Minh", "district": "Bình Thạnh", "ward": null}}
+{"id": "A060", "text": "can tho city, ninh kieu", "tag": "partial", "expect": {"province": "Cần Thơ", "district": "Ninh Kiều", "ward": null}}
+{"id": "A061", "text": "Buôn Ma Thuột", "tag": "city-knowledge", "expect": {"province": "Đắk Lắk", "district": "Buôn Ma Thuột", "ward": null}}
+{"id": "A062", "text": "BMT Daklak", "tag": "abbrev", "expect": {"province": "Đắk Lắk", "district": null, "ward": null}}
+{"id": "A063", "text": "Pleiku, Gia Lai", "tag": "partial", "expect": {"province": "Gia Lai", "district": "Pleiku", "ward": null}}
+{"id": "A064", "text": "Quy Nhơn", "tag": "city-knowledge", "expect": {"province": "Bình Định", "district": "Quy Nhơn", "ward": null}}
+{"id": "A065", "text": "Phan Thiết", "tag": "city-knowledge", "expect": {"province": "Bình Thuận", "district": "Phan Thiết", "ward": null}}
+{"id": "A066", "text": "Rạch Giá", "tag": "city-knowledge", "expect": {"province": "Kiên Giang", "district": "Rạch Giá", "ward": null}}
+{"id": "A067", "text": "Mỹ Tho, Tiền Giang", "tag": "partial", "expect": {"province": "Tiền Giang", "district": "Mỹ Tho", "ward": null}}
+{"id": "A068", "text": "Long Xuyen", "tag": "city-knowledge", "expect": {"province": "An Giang", "district": "Long Xuyên", "ward": null}}
+{"id": "A069", "text": "Cà Mau city", "tag": "english", "expect": {"province": "Cà Mau", "district": null, "ward": null}}
+{"id": "A070", "text": "Vinh, Nghệ An", "tag": "partial", "expect": {"province": "Nghệ An", "district": "Vinh", "ward": null}}
+{"id": "A071", "text": "Sầm Sơn, Thanh Hóa", "tag": "partial", "expect": {"province": "Thanh Hóa", "district": "Sầm Sơn", "ward": null}}
+{"id": "A072", "text": "Bac Ninh, Tu Son", "tag": "partial", "expect": {"province": "Bắc Ninh", "district": "Từ Sơn", "ward": null}}
+{"id": "A073", "text": "Ha Long Bay, Quang Ninh province", "tag": "english", "expect": {"province": "Quảng Ninh", "district": "Hạ Long", "ward": null}}
+{"id": "A074", "text": "Sapa", "tag": "city-knowledge", "expect": {"province": "Lào Cai", "district": "Sa Pa", "ward": null}}
+{"id": "A075", "text": "Tam Kỳ", "tag": "city-knowledge", "expect": {"province": "Quảng Nam", "district": "Tam Kỳ", "ward": null}}
+{"id": "A076", "text": "Tp. Thủ Đức, Hồ Chí Minh, phường Linh Trung", "tag": "reordered", "expect": {"province": "Hồ Chí Minh", "district": "Thủ Đức", "ward": "Linh Trung"}}
+{"id": "A077", "text": "Đà Nẵng, Sơn Trà", "tag": "partial", "expect": {"province": "Đà Nẵng", "district": "Sơn Trà", "ward": null}}
+{"id": "A078", "text": "Ninh Kiều, Cần Thơ", "tag": "partial", "expect": {"province": "Cần Thơ", "district": "Ninh Kiều", "ward": null}}
+{"id": "A079", "text": "Hà Đông, HN", "tag": "ambiguous-abbrev", "expect": {"province": "Hà Nội", "district": "Hà Đông", "ward": null}}
+{"id": "A080", "text": "Cau Giay Ha Noi", "tag": "no-commas", "expect": {"province": "Hà Nội", "district": "Cầu Giấy", "ward": null}}
+{"id": "A081", "text": "Ba Đình", "tag": "city-knowledge", "expect": {"province": "Hà Nội", "district": "Ba Đình", "ward": null}}
+{"id": "A082", "text": "Tây Hồ, Hà Nội", "tag": "partial", "expect": {"province": "Hà Nội", "district": "Tây Hồ", "ward": null}}
+{"id": "A083", "text": "Dĩ An, Bình Dương", "tag": "partial", "expect": {"province": "Bình Dương", "district": "Dĩ An", "ward": null}}
+{"id": "A084", "text": "Thuận An BD", "tag": "ambiguous-abbrev", "expect": {"province": "Bình Dương", "district": "Thuận An", "ward": null}}
+{"id": "A085", "text": "Hoan Kiem, Hang Bac, HaNoi", "tag": "reordered", "expect": {"province": "Hà Nội", "district": "Hoàn Kiếm", "ward": "Hàng Bạc"}}
+{"id": "A086", "text": "Tan Quy Q7 Sai Gon", "tag": "nickname", "expect": {"province": "Hồ Chí Minh", "district": "Quận 7", "ward": "Tân Quy"}}
+{"id": "A087", "text": "Hcm city q.1 p.ben nghe", "tag": "abbrev", "expect": {"province": "Hồ Chí Minh", "district": "Quận 1", "ward": "Bến Nghé"}}
+{"id": "A088", "text": "Bình Dương, Thủ Dầu Một, Phú Cuờng", "tag": "typo", "expect": {"province": "Bình Dương", "district": "Thủ Dầu Một", "ward": "Phú Cường"}}
+{"id": "A089", "text": "Đồng Xoài Bình Phuóc", "tag": "typo", "expect": {"province": "Bình Phước", "district": "Đồng Xoài", "ward": null}}
+{"id": "A090", "text": "Paris, France", "tag": "foreign", "expect": null}
+{"id": "A091", "text": "123 Main Street, Springfield", "tag": "foreign", "expect": null}
+{"id": "A092", "text": "asdfghjkl", "tag": "junk", "expect": null}
+{"id": "A093", "text": "Phnom Penh, Cambodia", "tag": "foreign", "expect": null}
+{"id": "A094", "text": "Bangkok, Thailand", "tag": "foreign", "expect": null}
+{"id": "A095", "text": "Vientiane, Laos", "tag": "foreign", "expect": null}
+{"id": "A096", "text": "Tokyo, Japan", "tag": "foreign", "expect": null}
+{"id": "A097", "text": "Singapore 018989", "tag": "foreign", "expect": null}
+{"id": "A098", "text": "N/A", "tag": "junk", "expect": null}
+{"id": "A099", "text": "giao tận nhà", "tag": "junk", "expect": null}
+{"id": "A100", "text": "gọi 0909123456 trước khi giao", "tag": "junk", "expect": null}
+{"id": "A101", "text": "Kuala Lumpur", "tag": "foreign", "expect": null}
+{"id": "A102", "text": "Seoul, Korea", "tag": "foreign", "expect": null}
+{"id": "A103", "text": "???", "tag": "junk", "expect": null}
