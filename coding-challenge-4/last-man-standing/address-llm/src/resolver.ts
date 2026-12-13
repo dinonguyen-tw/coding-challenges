@@ -102,11 +102,13 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
   const schema = schemaFor(gz, mode);
   const system = systemPrompt(gz, mode);
   const cache = createCache<LlmAnswer>(opts.cacheMax ?? 100_000, opts.cacheFile);
-  const cacheKey = (text: string): string => `${llm?.model ?? ""}|${mode}|${fold(text)}`;
+  // One text key for both caches: case and spaces ignored, diacritics kept (so the output never depends on which
+  // spelling arrived first). The LLM cache adds model and mode: answers differ between them.
+  const textKey = (text: string): string => text.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+  const cacheKey = (text: string): string => `${llm?.model ?? ""}|${mode}|${textKey(text)}`;
   let llmCalls = 0;
   let resolvedHits = 0;
   const results = new LRUCache<string, Resolution>({ max: opts.cacheMax ?? 100_000 });
-  const resultKey = (text: string): string => text.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
 
   const done = (text: string, place: Place, status: Resolution["status"], method: Resolution["method"], confidence: number, note?: string): Resolution =>
     ({ input: text, ...place, status, method, confidence, reason: null, ...(note ? { note } : {}) });
@@ -154,9 +156,8 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
     get llmCalls() { return llmCalls; },
     stats: () => ({ ...cache.stats(), resolvedHits }),
     async resolve(text: string): Promise<Resolution> {
-      // Hot path: results the rules gave without the LLM, by exact text (case and spaces aside; diacritics kept, so output never depends on
-      // which spelling arrived first). Rules results are cheap but not free; at 10M requests/min they add up.
-      const key = resultKey(text);
+      // Hot path: results the rules gave without the LLM. Cheap to parse, but at 10M requests/min it adds up.
+      const key = textKey(text);
       const hit = results.get(key);
       if (hit) { resolvedHits++; return { ...hit, input: text }; }
       const ctx = { asked: false };
@@ -167,30 +168,30 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
   };
 
   async function resolveUncached(text: string, ctx: { asked: boolean }): Promise<Resolution> {
-      if (mode !== "full") return ablation(text, ctx);
-      const rules = parseRules(gz, text);
-      if (rules.kind === "exact") return done(text, rules.place, "resolved", "rules", 1);
-      if (!llm) {
-        return rules.kind === "partial"
-          ? done(text, rules.place, "partial", "rules", 1, "LLM off: district/ward unclear")
-          : reject(text, "none", "no province found and LLM off");
-      }
-      const { answer, cached } = await ask(text, ctx);
-      const method = cached ? "cache" : "llm";
-      const fallback = (why: string): Resolution =>
-        rules.kind === "partial" ? done(text, rules.place, "partial", "rules", 1, why) : reject(text, method, why);
-      if (!answer) return fallback("LLM gave no usable JSON");
-      if (answer.province === UNKNOWN || !gz.provinces.includes(answer.province)) return fallback("LLM: not a known province");
-      if (answer.confidence < minConfidence) return fallback(`LLM confidence ${answer.confidence} < ${minConfidence}`);
-      if (rules.kind === "partial" && bare(rules.place.province) !== bare(answer.province)) return fallback("LLM province differs from the rules");
-      const p = answer.province;
-      const knownDistricts = gz.districts.get(p) ?? [];
-      const knownWards = [...(gz.oldRows.get(p) ?? []).map((r) => r.ward), ...(gz.newWards.get(p) ?? [])];
-      const place: Place = {
-        province: p,
-        district: ground(answer.district, knownDistricts, text, DISTRICT_PREFIXES, numberedDistrict) ?? (rules.kind === "partial" ? rules.place.district : null),
-        ward: ground(answer.ward, knownWards, text, WARD_PREFIXES, numberedWard) ?? (rules.kind === "partial" ? rules.place.ward : null),
-      };
-      return done(text, place, "resolved", method, answer.confidence);
+    if (mode !== "full") return ablation(text, ctx);
+    const rules = parseRules(gz, text);
+    if (rules.kind === "exact") return done(text, rules.place, "resolved", "rules", 1);
+    if (!llm) {
+      return rules.kind === "partial"
+        ? done(text, rules.place, "partial", "rules", 1, "LLM off: district/ward unclear")
+        : reject(text, "none", "no province found and LLM off");
+    }
+    const { answer, cached } = await ask(text, ctx);
+    const method = cached ? "cache" : "llm";
+    const fallback = (why: string): Resolution =>
+      rules.kind === "partial" ? done(text, rules.place, "partial", "rules", 1, why) : reject(text, method, why);
+    if (!answer) return fallback("LLM gave no usable JSON");
+    if (answer.province === UNKNOWN || !gz.provinces.includes(answer.province)) return fallback("LLM: not a known province");
+    if (answer.confidence < minConfidence) return fallback(`LLM confidence ${answer.confidence} < ${minConfidence}`);
+    if (rules.kind === "partial" && bare(rules.place.province) !== bare(answer.province)) return fallback("LLM province differs from the rules");
+    const p = answer.province;
+    const knownDistricts = gz.districts.get(p) ?? [];
+    const knownWards = [...(gz.oldRows.get(p) ?? []).map((r) => r.ward), ...(gz.newWards.get(p) ?? [])];
+    const place: Place = {
+      province: p,
+      district: ground(answer.district, knownDistricts, text, DISTRICT_PREFIXES, numberedDistrict) ?? (rules.kind === "partial" ? rules.place.district : null),
+      ward: ground(answer.ward, knownWards, text, WARD_PREFIXES, numberedWard) ?? (rules.kind === "partial" ? rules.place.ward : null),
+    };
+    return done(text, place, "resolved", method, answer.confidence);
   }
 }
