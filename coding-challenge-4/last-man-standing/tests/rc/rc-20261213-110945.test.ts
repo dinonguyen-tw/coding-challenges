@@ -86,11 +86,23 @@ describe("AC-01 lane", () => {
   it("[RC-rc-20261213-110945-9] different provinces: SAME_REGION when regions match, CROSS_REGION otherwise (before and after merger)", () => {
     expect(sameRegionPair).toBeDefined();
     expect(crossRegionPair).toBeDefined();
-    for (const date of [before, merger]) {
-      const addr = (p: string): Address => ({ province: p, district: "D1", ward: "W1" });
-      expect(lane(date, addr(sameRegionPair![0]), addr(sameRegionPair![1]))).toBe("SAME_REGION");
-      expect(lane(date, addr(crossRegionPair![0]), addr(crossRegionPair![1]))).toBe("CROSS_REGION");
-    }
+    // Before the merger any district works (no conversion, ward unused).
+    const addr = (p: string): Address => ({ province: p, district: "D1", ward: "W1" });
+    expect(lane(before, addr(sameRegionPair![0]), addr(sameRegionPair![1]))).toBe("SAME_REGION");
+    expect(lane(before, addr(crossRegionPair![0]), addr(crossRegionPair![1]))).toBe("CROSS_REGION");
+    // From the merger an address must be a mapping row (AC-06), so use real rows of two different new provinces.
+    const rowPair = (sameRegion: boolean) => {
+      for (const a of mapping) for (const b of mapping)
+        if (a.new_province !== b.new_province && regions[a.new_province] !== undefined && regions[b.new_province] !== undefined
+          && (regions[a.new_province] === regions[b.new_province]) === sameRegion) return [a, b] as const;
+      return undefined;
+    };
+    const same = rowPair(true);
+    const cross = rowPair(false);
+    expect(same).toBeDefined();
+    expect(cross).toBeDefined();
+    expect(lane(merger, oldAddr(same![0]), newAddr(same![1]))).toBe("SAME_REGION");
+    expect(lane(merger, oldAddr(cross![0]), newAddr(cross![1]))).toBe("CROSS_REGION");
   });
   it("[RC-rc-20261213-110945-10] a province prefix is ignored: 'TP. <province>' is the same province, so never a different-province lane", () => {
     const p = mapping[0]!.old_province;
