@@ -25,7 +25,7 @@ export interface Resolution extends Place {
  */
 export type ResolverMode = "full" | "enum" | "pure";
 
-export interface ResolverOptions { llm?: LlmClient | null; minConfidence?: number; cacheFile?: string; candidates?: number; mode?: ResolverMode; cacheMax?: number }
+export interface ResolverOptions { llm?: LlmClient | null; minConfidence?: number; candidates?: number; mode?: ResolverMode; cacheMax?: number }
 
 const UNKNOWN = "UNKNOWN";
 
@@ -89,7 +89,7 @@ function ground(name: unknown, known: string[], text: string, prefixes: string[]
 
 export interface Resolver {
   resolve(text: string): Promise<Resolution>;
-  /** Cache counters: LLM-answer L1 hits, SQLite reads and writes; resolvedHits = repeats the rules had read, served from the result L1. */
+  /** Cache counters: l1Hits = LLM answers served from memory; resolvedHits = repeats the rules had read, served from the result L1. */
   stats(): CacheStats & { resolvedHits: number };
   readonly llmCalls: number;
 }
@@ -101,7 +101,7 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
   const mode = opts.mode ?? "full";
   const schema = schemaFor(gz, mode);
   const system = systemPrompt(gz, mode);
-  const cache = createCache<LlmAnswer>(opts.cacheMax ?? 100_000, opts.cacheFile);
+  const cache = createCache<LlmAnswer>(opts.cacheMax ?? 100_000);
   // One text key for both caches: case and spaces ignored, diacritics kept (so the output never depends on which
   // spelling arrived first). The LLM cache adds model and mode: answers differ between them.
   const textKey = (text: string): string => text.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
@@ -162,7 +162,7 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
       if (hit) { resolvedHits++; return { ...hit, input: text }; }
       const ctx = { asked: false };
       const r = await resolveUncached(text, ctx);
-      if (!ctx.asked) results.set(key, r); // anything that went to the LLM lives in the LLM cache (L1 + SQLite)
+      if (!ctx.asked) results.set(key, r); // anything that went to the LLM lives in the LLM-answer cache
       return r;
     },
   };

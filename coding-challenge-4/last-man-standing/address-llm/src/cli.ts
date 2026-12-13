@@ -1,4 +1,4 @@
-// ./address.sh [data_dir] [--orders] [--model M] [--no-llm] [--cache FILE]
+// ./address.sh [data_dir] [--orders] [--model M] [--no-llm]
 //   text mode (default): one messy address per line in, one Resolution JSON per line out.
 //   --orders: orders JSONL in, orders JSONL out (pipe into ./run.sh). An address given as a string, or with a province
 //   the engine does not know, is rewritten as {province, district, ward}; one that cannot be read keeps its text as
@@ -12,7 +12,7 @@ import { createResolver, type Resolution } from "./resolver.js";
 const args = process.argv.slice(2);
 const flag = (name: string): boolean => args.includes(name);
 const value = (name: string): string | undefined => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const positional = args.filter((a, i) => !a.startsWith("--") && !["--model", "--cache"].includes(args[i - 1] ?? ""));
+const positional = args.filter((a, i) => !a.startsWith("--") && !["--model"].includes(args[i - 1] ?? ""));
 const book = loadBook(positional[0] ?? "data");
 const known = new Set(book.provinces.map(squash));
 interface Address { province: string; district?: string | null; ward?: string | null }
@@ -20,7 +20,7 @@ interface Address { province: string; district?: string | null; ward?: string | 
 const off = flag("--no-llm") || process.env.CC4_LLM === "off";
 const { client, reason } = off ? { client: null, reason: "LLM fallback off (--no-llm)" } : await connectOllama({ model: value("--model") });
 process.stderr.write(`address: ${client ? reason : `${reason}; rules only`}\n`);
-const resolver = createResolver(book, { llm: client, cacheFile: value("--cache") ?? ".address-cache.db" });
+const resolver = createResolver(book, { llm: client });
 
 const toText = (a: unknown): string | null => {
   if (typeof a === "string") return a;

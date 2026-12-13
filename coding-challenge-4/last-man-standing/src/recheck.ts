@@ -42,7 +42,7 @@ export async function recheckOrder(engine: Engine, fixer: AddressFixer, order: O
 interface AddressModule {
   loadBook(dir: string): unknown;
   connectOllama(): Promise<{ client: unknown; reason: string }>;
-  createResolver(book: unknown, opts: { llm: unknown; cacheFile?: string }): AddressFixer;
+  createResolver(book: unknown, opts: { llm: unknown }): AddressFixer;
 }
 
 /** Loads address-llm/dist at run time (only when recheck is on). Null, with a note on stderr, if it is not built. */
@@ -57,6 +57,5 @@ export async function loadAddressFixer(dataDir: string): Promise<AddressFixer | 
   const off = process.env.CC4_LLM === "off";
   const { client, reason } = off ? { client: null, reason: "LLM off (CC4_LLM=off)" } : await mod.connectOllama();
   process.stderr.write(`recheck: ${client ? reason : `${reason}; rules only`}\n`);
-  // LLM answers persist in SQLite across runs (CC4_ADDRESS_CACHE, default .address-cache.db).
-  return mod.createResolver(mod.loadBook(dataDir), { llm: client, cacheFile: process.env.CC4_ADDRESS_CACHE ?? ".address-cache.db" });
+  return mod.createResolver(mod.loadBook(dataDir), { llm: client });
 }
