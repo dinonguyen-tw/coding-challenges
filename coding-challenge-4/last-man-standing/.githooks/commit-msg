@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # TDD evidence. "test(red): ..." commits may only touch tests/, spec/, docs/rules.md AND must contain a failing test.
 # Every other commit must pass the full gate.
+msg="$(head -1 "$1")"   # read first: git passes the path relative to the repo top, and the team folder may be a subfolder
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1
-msg="$(head -1 "$1")"
 if [[ "$msg" == test\(red\):* ]]; then
   bad=0
   while IFS= read -r f; do
