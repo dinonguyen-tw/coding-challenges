@@ -18,8 +18,8 @@ Evidence for "Working with AI" (brief 3.1): what we gave the assistant, what it 
 
 | Date | Change | Rule | Agent | Outcome | Human | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | rc-20261213-110945 | Lane is derived from the two addresses after every name goes through one normalise functio | claude | green in 4 round(s), review pass | TODO human: what you changed or checked | gate green (.ai-runs/rc-20261213-110945) |
-| 2026-12-13 | rc-20261213-110945 | Lane is derived from the two addresses after every name goes through one normalise functio | claude | review failed | TODO human: what you changed or checked | 8 issue(s) (.ai-runs/rc-20261213-110945) |
+| 2026-12-13 | rc-20261213-110945 | Lane is derived from the two addresses after every name goes through one normalise functio | claude | green in 4 round(s), review pass | Chọn sửa test RC-9 bằng địa chỉ thật từ mapping.csv; đọc 8 issue review, cho chạy thêm 1 round sửa 6 issue và bỏ 2 issue brief đã trả lời; khi gate đỏ giả do harness thì chọn sửa harness thay vì reset; phát hiện và yêu cầu sửa lỗi .DS_Store. | gate green (.ai-runs/rc-20261213-110945) |
+| 2026-12-13 | rc-20261213-110945 | Lane is derived from the two addresses after every name goes through one normalise functio | claude | review failed | (same change, see the row above) | 8 issue(s) (.ai-runs/rc-20261213-110945) |
 
 ## Mistakes the AI made and how we caught them
 
@@ -27,4 +27,7 @@ Keep at least one; the brief asks for it. Name the gate or test that caught it.
 
 | # | What the AI did | Caught by | Fix | Commit |
 | --- | --- | --- | --- | --- |
-| 1 | _example: hardcoded the merger date in `src/temporal.ts`_ | _`make gate` → R2 date literal / PROP tests on fake data_ | _read `effective_from` from mapping.csv_ | _abc1234_ |
+| 1 | spec-test agent wrote RC-rc-20261213-110945-9 expecting SAME_REGION/CROSS_REGION on the merger date for invented addresses (district "D1"), which AC-06 rejects as UNKNOWN_WARD | `make gate`: RC-9 was the only red test after coder round 1; the coder stopped and named it instead of working around it | human chose option A: merger-date half uses real mapping.csv rows of two provinces (test(red) commit) | af78b1f |
+| 2 | coder round 1: a null/non-string province crashed the whole run; pickup-day search rescanned full days (quadratic); three separate date mechanisms (R4); price() did vehicle and dispatch inline; SAME_REGION when both regions missing; mapping.csv split on commas | fresh `reviewer` agent, 8 issues (.ai-runs/rc-20261213-110945/review.json); human kept 6, skipped 2 the brief answers | coder round 3; second fresh review passed with no issues; perf 1M orders about 2.9 s | 3db9aa4 |
+| 3 | harness (written with AI): `.githooks/commit-msg` read `.git/COMMIT_EDITMSG` after `cd` into the team folder, so every `test(red)` commit was refused when the folder is a subfolder of the repo | `wf.sh red` refused the red commit ("gate is RED - commit refused") | read the message before `cd`; selftest case with the team folder in a subfolder | 9993bdc |
+| 4 | harness (written with AI): `wf.sh review` wrote a "review failed" row to docs/ai-log.md mid-change, and the next coder round failed R5 protected for a file the coder never touched | `wf.sh round`: `FAIL protected` (R5 coder may not change docs/ai-log.md); the gate without that row was green | rows wait in `.ai-runs/<id>/ai-log-rows.md`, record/fail move them in; selftest case | f5fc3fe |
