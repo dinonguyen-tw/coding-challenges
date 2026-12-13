@@ -4,7 +4,7 @@ A quote engine for Mini Delivery/works: one JSON order per line in, one quote pe
 
 ## Team members
 
-- TBD (name, role)
+- Dino ([@Dino-000](https://github.com/Dino-000))
 
 ## How to run
 
