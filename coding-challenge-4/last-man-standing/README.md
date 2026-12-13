@@ -52,7 +52,12 @@ A failed check at any step ends in a rejected quote with its reason.
 
 | File | What is in it |
 | --- | --- |
-| `src/engine.ts` | the pipeline, one function per step, and the run state |
+| `src/engine.ts` | the pipeline that calls the steps in order, and the first quote per `order_id` |
+| `src/input.ts` | the input checks and their order |
+| `src/address.ts` | addresses before and after the merger |
+| `src/pricing.ts` | lane, chargeable weight, base fee, surcharge, total |
+| `src/route.ts` | shortest route and the vehicle it picks |
+| `src/dispatch.ts` | hub, capacity used and pickup day |
 | `src/data.ts` | loads and indexes the data files |
 | `src/names.ts` | the one function that normalises every name |
 | `src/dates.ts` | dates as integers, "is this rule active", "latest board on or before" |

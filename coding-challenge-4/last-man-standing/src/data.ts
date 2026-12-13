@@ -1,7 +1,7 @@
 // Loads every data file once (R1: every value comes from here, nothing is hard-coded).
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { toDay } from "./dates.js";
+import { ruleActive, toDay } from "./dates.js";
 import { normalise } from "./names.js";
 import type { Lane } from "./types.js";
 
@@ -37,6 +37,9 @@ export interface Data {
   provinceAfterMerger: Map<string, string>;
   roads: { day: number; motorbikeMaxKm: number; extraDayKm: number; graph: Map<string, Map<string, number>> } | null;
 }
+
+/** From the merger date the merger rules apply (AC-06). */
+export const isMerged = (data: Data, day: number): boolean => ruleActive(data.mergerDay, day);
 
 export const addrKey = (...parts: string[]): string => parts.map(normalise).join("|");
 
