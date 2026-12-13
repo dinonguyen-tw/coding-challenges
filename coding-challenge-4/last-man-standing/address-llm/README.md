@@ -1,11 +1,11 @@
 # Creative bonus: messy address -> structured input (local LLM)
 
-`./address.sh [data_dir] [--orders] [--model M] [--no-llm]` turns free text such as `F12 Q.Go Vap TPHCM` or
+`address-llm/address.sh [data_dir] [--orders] [--model M] [--no-llm]` turns free text such as `F12 Q.Go Vap TPHCM` or
 `Saigon Q1` into `{province, district, ward}` from the data folder. It is a separate pre-pass:
-`./address.sh ../data --orders < messy.jsonl | ./run.sh ../data`. `run.sh` and the engine are unchanged, so the
+`address-llm/address.sh ../data --orders < messy.jsonl | ./run.sh ../data`. `run.sh` and the engine are unchanged, so the
 1M-order path never waits for a model.
 
-## Pipeline (`src/address/`)
+## Pipeline (`address-llm/src/`, no import from the engine: it gets an `AddressBook` of provinces + mapping rows)
 
 1. **Rules** (`rules.ts`): fold diacritics and case, read unit prefixes (`p.`, `F12`, `q1`, `huyện`), match names from
    `provinces.json` and `mapping.csv` (plus unique initials like `hcm`, built from the data). A mapping row, a new ward,
@@ -23,7 +23,7 @@ Ollama off, not reachable, or model not pulled = rules only (probe 0.8 s, messag
 
 ## Eval: does the model infer, or only pick from what we hand it?
 
-`make eval-address [MODELS="qwen2.5:7b llama3.1:8b"] [VERBOSE=1]` runs `eval/address/messy-addresses.jsonl`
+`make eval-address [MODELS="qwen2.5:7b llama3.1:8b"] [VERBOSE=1]` runs `address-llm/eval-messy-addresses.jsonl`
 (103 addresses with answers, 14 that must be rejected: foreign cities, junk). Each model runs three ways:
 
 - `pure`: the LLM alone. No rules, no province list, no candidates, no worked example. Measures what it infers.

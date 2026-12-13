@@ -8,10 +8,10 @@ const noClock = [
 ];
 
 export default tseslint.config(
-  { ignores: ["dist/**", "node_modules/**"] },
+  { ignores: ["**/dist/**", "node_modules/**"] },
   ...tseslint.configs.recommended,
   {
-    files: ["src/**/*.ts"],
+    files: ["src/**/*.ts", "address-llm/src/**/*.ts"],
     rules: {
       "no-restricted-syntax": ["error", ...noClock],
       "no-console": "error",

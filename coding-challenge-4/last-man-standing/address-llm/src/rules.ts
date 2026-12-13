@@ -1,6 +1,5 @@
 // Step 1 of the address pipeline: a deterministic parser. Cheap, exact, and it runs before any LLM call.
-import { normalise } from "../names.js";
-import { DISTRICT_PREFIXES, PROVINCE_PREFIXES, WARD_PREFIXES, fold, foldTokens, numberedDistrict, numberedWard } from "./fold.js";
+import { DISTRICT_PREFIXES, PROVINCE_PREFIXES, WARD_PREFIXES, bare, fold, foldTokens, numberedDistrict, numberedWard } from "./fold.js";
 import type { Gazetteer, Place } from "./gazetteer.js";
 
 export type RulesVerdict =
@@ -99,13 +98,13 @@ export function parseRules(gz: Gazetteer, text: string): RulesVerdict {
   const numDistrict = numbered(tokens, DISTRICT_PREFIXES, used);
   const districtNames = new Set(districtHits.map((h) => h.name));
   if (numDistrict) {
-    const known = (gz.districts.get(province) ?? []).find((d) => normalise(d) === String(Number(numDistrict.n)));
+    const known = (gz.districts.get(province) ?? []).find((d) => bare(d) === String(Number(numDistrict.n)));
     districtNames.add(known ?? numberedDistrict(numDistrict.n));
   }
 
   // Old format: one mapping row whose district and ward are both in the text.
   const rows = (gz.oldRows.get(province) ?? []).filter((r) => {
-    if (![...districtNames].some((d) => normalise(d) === normalise(r.district))) return false;
+    if (![...districtNames].some((d) => bare(d) === bare(r.district))) return false;
     return findName(tokens, r.ward, used).some((h) => h.role === "ward" || h.role === "any");
   });
   if (rows.length === 1) return { kind: "exact", place: { province, district: rows[0]!.district, ward: rows[0]!.ward } };

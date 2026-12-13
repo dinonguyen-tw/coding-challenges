@@ -6,7 +6,7 @@ MODELS ?= qwen2.5:7b llama3.1:8b
 export DATA_DIR EXAMPLES LOAD_DIR
 SHELL := /bin/bash
 
-.PHONY: install build gate gate-static test-visible examples perf hooks selftest eval-address
+.PHONY: install build gate gate-static test-visible examples perf hooks selftest build-address eval-address
 
 install:          ## install deps
 	npm ci || npm install
@@ -27,5 +27,7 @@ hooks:            ## install git hooks (pre-commit + commit-msg)
 	@echo "git hooks -> .githooks"
 selftest:         ## prove the harness works (gate, guards, hooks, workflow)
 	@scripts/selftest.sh
-eval-address: build ## creative bonus: messy-address accuracy, rules only and per local model (MODELS="qwen2.5:7b llama3.1:8b", VERBOSE=1)
-	@node scripts/eval-address.mjs eval/address/messy-addresses.jsonl "$(DATA_DIR)" $(MODELS)
+build-address:    ## compile address-llm/ (creative bonus) to address-llm/dist/
+	npx tsc -p address-llm/tsconfig.json
+eval-address: build-address ## messy-address accuracy: rules only, then pure/enum/full per model (MODELS="qwen2.5:7b llama3.1:8b", VERBOSE=1)
+	@node address-llm/eval.mjs address-llm/eval-messy-addresses.jsonl "$(DATA_DIR)" $(MODELS)

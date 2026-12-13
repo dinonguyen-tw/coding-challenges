@@ -3,13 +3,13 @@
  * Behaviour is checked through the resolver: a cache hit is an LLM call that did not happen.
  */
 import { describe, expect, it } from "vitest";
-import { loadData } from "../../src/data.js";
-import type { LlmClient } from "../../src/address/llm.js";
-import { createResolver, type ResolverOptions } from "../../src/address/resolver.js";
+import { loadBook } from "../../address-llm/src/book.js";
+import type { LlmClient } from "../../address-llm/src/llm.js";
+import { createResolver, type ResolverOptions } from "../../address-llm/src/resolver.js";
 import { DATA_DIR } from "../helpers.js";
 
-const data = loadData(DATA_DIR);
-const province = [...new Set(data.provinces.values())][0]!;
+const data = loadBook(DATA_DIR);
+const province = [...new Set(data.provinces)][0]!;
 
 /** Texts the rules cannot read, so each one goes to the (fake) LLM. */
 const text = (n: number): string => `zzqx unreadable place ${"abcdefghij"[n]}`;

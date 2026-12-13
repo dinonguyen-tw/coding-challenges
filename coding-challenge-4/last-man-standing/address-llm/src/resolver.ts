@@ -1,10 +1,9 @@
 // The address pipeline: rules first, then cache, then the LLM; every LLM answer is checked against the data again.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import type { Data } from "../data.js";
-import { normalise } from "../names.js";
+import type { AddressBook } from "./book.js";
 import { createCache } from "./cache.js";
 import { looksLike, topCandidates } from "./candidates.js";
-import { DISTRICT_PREFIXES, WARD_PREFIXES, fold, foldTokens, numberedDistrict, numberedWard, squash } from "./fold.js";
+import { DISTRICT_PREFIXES, WARD_PREFIXES, bare, fold, foldTokens, numberedDistrict, numberedWard, squash } from "./fold.js";
 import { buildGazetteer, type Gazetteer, type Place } from "./gazetteer.js";
 import type { LlmClient } from "./llm.js";
 import { parseRules } from "./rules.js";
@@ -95,8 +94,8 @@ export interface Resolver {
   readonly llmCalls: number;
 }
 
-export function createResolver(data: Data, opts: ResolverOptions = {}): Resolver {
-  const gz = buildGazetteer(data);
+export function createResolver(book: AddressBook, opts: ResolverOptions = {}): Resolver {
+  const gz = buildGazetteer(book);
   const llm = opts.llm ?? null;
   const minConfidence = opts.minConfidence ?? 0.6;
   const mode = opts.mode ?? "full";
@@ -164,7 +163,7 @@ export function createResolver(data: Data, opts: ResolverOptions = {}): Resolver
       if (!answer) return fallback("LLM gave no usable JSON");
       if (answer.province === UNKNOWN || !gz.provinces.includes(answer.province)) return fallback("LLM: not a known province");
       if (answer.confidence < minConfidence) return fallback(`LLM confidence ${answer.confidence} < ${minConfidence}`);
-      if (rules.kind === "partial" && normalise(rules.place.province) !== normalise(answer.province)) return fallback("LLM province differs from the rules");
+      if (rules.kind === "partial" && bare(rules.place.province) !== bare(answer.province)) return fallback("LLM province differs from the rules");
       const p = answer.province;
       const knownDistricts = gz.districts.get(p) ?? [];
       const knownWards = [...(gz.oldRows.get(p) ?? []).map((r) => r.ward), ...(gz.newWards.get(p) ?? [])];

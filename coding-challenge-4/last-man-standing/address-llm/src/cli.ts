@@ -4,9 +4,8 @@
 //   the engine does not know, is rewritten as {province, district, ward}; one that cannot be read keeps its text as
 //   province, so the engine rejects it with UNKNOWN_PROVINCE.
 import { createInterface } from "node:readline";
-import { loadData } from "../data.js";
-import { normalise } from "../names.js";
-import type { Address, Order } from "../types.js";
+import { loadBook } from "./book.js";
+import { squash } from "./fold.js";
 import { connectOllama } from "./llm.js";
 import { createResolver, type Resolution } from "./resolver.js";
 
@@ -14,19 +13,21 @@ const args = process.argv.slice(2);
 const flag = (name: string): boolean => args.includes(name);
 const value = (name: string): string | undefined => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const positional = args.filter((a, i) => !a.startsWith("--") && !["--model", "--cache"].includes(args[i - 1] ?? ""));
-const data = loadData(positional[0] ?? "data");
+const book = loadBook(positional[0] ?? "data");
+const known = new Set(book.provinces.map(squash));
+interface Address { province: string; district?: string | null; ward?: string | null }
 
 const off = flag("--no-llm") || process.env.CC4_LLM === "off";
 const { client, reason } = off ? { client: null, reason: "LLM fallback off (--no-llm)" } : await connectOllama({ model: value("--model") });
 process.stderr.write(`address: ${client ? reason : `${reason}; rules only`}\n`);
-const resolver = createResolver(data, { llm: client, cacheFile: value("--cache") ?? ".address-cache.json" });
+const resolver = createResolver(book, { llm: client, cacheFile: value("--cache") ?? ".address-cache.json" });
 
 const toText = (a: unknown): string | null => {
   if (typeof a === "string") return a;
   if (typeof a !== "object" || a === null) return null;
   const addr = a as Address & { raw?: unknown };
   if (typeof addr.raw === "string") return addr.raw;
-  if (typeof addr.province === "string" && data.provinces.has(normalise(addr.province))) return null; // already clean
+  if (typeof addr.province === "string" && known.has(squash(addr.province))) return null; // already clean
   return [addr.ward, addr.district, addr.province].filter((x) => typeof x === "string" && x.trim()).join(", ");
 };
 const toAddress = (r: Resolution): Address => (r.district ? { province: r.province, district: r.district, ward: r.ward } : { province: r.province, ward: r.ward });
@@ -36,7 +37,7 @@ const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
 for await (const line of rl) {
   if (!line.trim()) continue;
   if (!flag("--orders")) { out.push(JSON.stringify(await resolver.resolve(line.trim()))); continue; }
-  const order = JSON.parse(line) as Order & Record<string, unknown>;
+  const order = JSON.parse(line) as Record<string, unknown>;
   for (const side of ["from", "to"] as const) {
     const text = toText(order[side]);
     if (text) order[side] = toAddress(await resolver.resolve(text));

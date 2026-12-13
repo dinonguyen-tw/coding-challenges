@@ -3,15 +3,15 @@
  * run on the judges' data. The LLM is a fake here; `make eval-address` measures the real models.
  */
 import { describe, expect, it } from "vitest";
-import { loadData } from "../../src/data.js";
-import { fold } from "../../src/address/fold.js";
-import { connectOllama, type LlmClient } from "../../src/address/llm.js";
-import { createResolver } from "../../src/address/resolver.js";
+import { loadBook } from "../../address-llm/src/book.js";
+import { fold } from "../../address-llm/src/fold.js";
+import { connectOllama, type LlmClient } from "../../address-llm/src/llm.js";
+import { createResolver } from "../../address-llm/src/resolver.js";
 import { DATA_DIR, readMapping } from "../helpers.js";
 
-const data = loadData(DATA_DIR);
+const data = loadBook(DATA_DIR);
 const row = readMapping()[0]!;
-const provinces = [...new Set(data.provinces.values())];
+const provinces = [...new Set(data.provinces)];
 const otherProvince = provinces.find((p) => fold(p) !== fold(row.old_province) && fold(p) !== fold(row.new_province))!;
 
 /** A fake model that answers a fixed JSON and counts its calls. */

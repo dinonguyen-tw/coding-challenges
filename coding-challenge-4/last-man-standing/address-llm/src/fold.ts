@@ -27,6 +27,15 @@ export const WARD_PREFIXES = [["phuong"], ["xa"], ["thi", "tran"], ["tt"], ["p"]
 export const DISTRICT_PREFIXES = [["quan"], ["huyen"], ["thi", "xa"], ["tx"], ["q"], ["h"], ["district"]];
 export const PROVINCE_PREFIXES = [["thanh", "pho"], ["tinh"], ["tp"], ["city"]];
 
+/** A name without diacritics, case and its unit word: "Quận 1" = "q.1" = "1", "TP. Thủ Đức" = "thu duc". */
+export function bare(name: string): string {
+  const t = foldTokens(name);
+  const pre = [...WARD_PREFIXES, ...DISTRICT_PREFIXES, ...PROVINCE_PREFIXES]
+    .sort((a, b) => b.length - a.length)
+    .find((p) => t.length > p.length && p.every((w, k) => t[k] === w));
+  return (pre ? t.slice(pre.length) : t).join(" ");
+}
+
 /** Display form of a numbered unit: "Quận 7", "Phường 12" (normalise() of it gives the bare number, as AC-01 wants). */
 export const numberedDistrict = (n: string): string => `Quận ${Number(n)}`;
 export const numberedWard = (n: string): string => `Phường ${Number(n)}`;

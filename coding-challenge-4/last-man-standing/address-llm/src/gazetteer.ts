@@ -1,7 +1,6 @@
-// Every place name the data folder knows, in matching form. Built once from loadData(); nothing is hard-coded (R1).
-import type { Data } from "../data.js";
-import { normalise } from "../names.js";
-import { fold, foldTokens, squash } from "./fold.js";
+// Every place name the data folder knows, in matching form. Built once from an AddressBook; nothing is hard-coded (R1).
+import type { AddressBook } from "./book.js";
+import { bare, fold, foldTokens, squash } from "./fold.js";
 
 export interface Place { province: string; district: string | null; ward: string | null }
 
@@ -23,8 +22,8 @@ const push = <T>(m: Map<string, T[]>, k: string, v: T): void => {
   m.set(k, list);
 };
 
-export function buildGazetteer(data: Data): Gazetteer {
-  const provinces = [...new Set(data.provinces.values())];
+export function buildGazetteer(book: AddressBook): Gazetteer {
+  const provinces = [...new Set(book.provinces)];
   const initials = new Map<string, string[]>();
   for (const p of provinces) {
     const t = foldTokens(p);
@@ -46,10 +45,10 @@ export function buildGazetteer(data: Data): Gazetteer {
   const places: Place[] = provinces.map((province) => ({ province, district: null, ward: null }));
   const seen = new Set<string>();
   const addPlace = (pl: Place): void => {
-    const k = [pl.province, pl.district ?? "", pl.ward ?? ""].map(normalise).join("|");
+    const k = [pl.province, pl.district ?? "", pl.ward ?? ""].map(bare).join("|");
     if (!seen.has(k)) { seen.add(k); places.push(pl); }
   };
-  for (const row of data.oldAddresses.values()) {
+  for (const row of book.rows) {
     const list = oldRows.get(row.oldProvince) ?? [];
     list.push({ district: row.oldDistrict, ward: row.oldWard });
     oldRows.set(row.oldProvince, list);

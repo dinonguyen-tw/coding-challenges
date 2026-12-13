@@ -1,23 +1,22 @@
 // make eval-address: accuracy of the messy-address pipeline, rules only and with each local model.
-// Usage: node scripts/eval-address.mjs <eval.jsonl> <data_dir> [model ...]   (VERBOSE=1 lists every miss)
+// Usage: node address-llm/eval.mjs <eval.jsonl> <data_dir> [model ...]   (VERBOSE=1 lists every miss)
 import { readFileSync } from "node:fs";
-import { loadData } from "../dist/data.js";
-import { normalise } from "../dist/names.js";
-import { fold } from "../dist/address/fold.js";
-import { connectOllama } from "../dist/address/llm.js";
-import { createResolver } from "../dist/address/resolver.js";
-import { buildGazetteer } from "../dist/address/gazetteer.js";
-import { topCandidates } from "../dist/address/candidates.js";
+import { loadBook } from "./dist/book.js";
+import { bare } from "./dist/fold.js";
+import { connectOllama } from "./dist/llm.js";
+import { createResolver } from "./dist/resolver.js";
+import { buildGazetteer } from "./dist/gazetteer.js";
+import { topCandidates } from "./dist/candidates.js";
 
 const [evalFile, dataDir, ...models] = process.argv.slice(2);
 const items = readFileSync(evalFile, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
-const data = loadData(dataDir);
+const data = loadBook(dataDir);
 // Leak check: is the expected answer one of the places the full prompt shows the model?
 const gz = buildGazetteer(data);
 for (const it of items) {
   it.group = !it.expect ? "reject" : topCandidates(gz, it.text).some((p) => ["province", "district", "ward"].every((k) => same(p[k], it.expect[k]))) ? "shown" : "hidden";
 }
-function same(a, b) { return fold(normalise(a ?? "")) === fold(normalise(b ?? "")); }
+function same(a, b) { return bare(a ?? "") === bare(b ?? ""); }
 const pct = (n, d) => (d ? `${((100 * n) / d).toFixed(1)}%` : "-");
 const quantile = (xs, q) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
 
