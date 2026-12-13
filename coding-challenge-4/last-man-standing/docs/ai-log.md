@@ -1,7 +1,7 @@
 # AI log
 
 Evidence for "Working with AI" (brief 3.1): what we gave the assistant, what it did, what we did, how we checked it.
-`scripts/rule-change.sh` appends one row per run; a human fills the "human" column before the commit is pushed.
+`scripts/wf.sh` appends one row per change; a human fills the "human" column before the commit is pushed.
 
 ## Instruction files given to the assistant
 

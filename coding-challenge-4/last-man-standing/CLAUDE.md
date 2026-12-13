@@ -2,26 +2,21 @@
 
 @AGENTS.md
 
-## How every session starts
-A SessionStart hook runs the gate and prints `## CC4 project status` with a `NEXT STEP:` line.
-Open your first reply with that status in one or two lines and propose the next step. Do not start work until the user agrees.
+## Every session
+The SessionStart hook runs the gate and prints `## CC4 project status` with a `NEXT STEP:` line.
+Open your first reply with that status in one or two lines and propose the next step. Wait for the user before starting work.
+If it says SETUP NEEDED: `make install && make hooks && make selftest`.
 
-## Skills (in `.claude/skills/`, also callable as /name)
-- `/setup`: first-time install, git hooks, selftest.
-- `/status`: gate, AC progress, next step.
-- `/next-ac [AC-0x]`: build the next acceptance criterion through the workflow.
-- `/rule-change <text> [live]`: any change to `src/`, including the judge's live rule. `live` = no questions, one-line updates.
-- `/gate-triage`: what a red gate means and who fixes it.
+## Skills (`.claude/skills/`)
+- `/next-ac [AC-0x]`: build the next acceptance criterion.
+- `/rule-change <text> [live]`: any change to `src/`, including the judge's live rule (`live` = no questions, one-line updates).
 - `/ai-log`: fill the human column and log AI mistakes.
-- `/rehearse [n]`: time a practice live rule change on a throwaway branch.
-- `cc4-domain`: rules and traps, loaded when you work on pricing, dispatch, merger or distance.
+- `cc4-domain`: rules and traps; loads when you work on pricing, dispatch, merger or distance.
 
-## Subagents (in `.claude/agents/`)
-`normalize` → `spec-test` → `coder` (fresh each round) → `reviewer`. Only the `rule-change` skill calls them, and `scripts/wf.sh` does every check, commit and reset between them.
+## Subagents (`.claude/agents/`)
+`normalize` → `spec-test` → `coder` (fresh each round) → `reviewer`. Only `/rule-change` calls them; `scripts/wf.sh` does every check, commit and reset in between.
 
-## Hooks (in `.claude/hooks/`, all thin wrappers over `make` and `scripts/gate/`)
-- PreToolUse: blocks edits outside the active role's paths.
-- Stop and SubagentStop: block "done" while the gate is red, but only during a rule change or with uncommitted `src/` edits.
-- SessionStart: the status above.
+## Hooks (`.claude/hooks/`, thin wrappers over `make` and `scripts/gate/`)
+PreToolUse blocks edits outside the role's paths. Stop/SubagentStop block "done" while the gate is red during a change. SessionStart prints the status.
 
-Any change to `src/` goes through `/rule-change`, even a one-liner, so it gets a test, a review and a changelog row.
+A red gate: fix `src/`, never tests or data. If a test looks wrong, name its ID and ask the user.

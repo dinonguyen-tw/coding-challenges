@@ -43,7 +43,7 @@ out.push(`Git: ${last || "no commits"}; ${dirty} uncommitted file(s)${failed.len
 if (todo) out.push(`ai-log: ${todo} row(s) still need the human column`);
 
 let next;
-if (staticSteps.length) next = "Static gate is red. Run `make gate`, fix the failing static step first (use the gate-triage skill).";
+if (staticSteps.length) next = "Static gate is red. Run `make gate`, fix the failing static step first (never by editing tests or data).";
 else if (current && humanNeeded) next = `Change ${current} stopped and needs the human. Show them .ai-runs/${current}/ (gate-last.txt, review.json) and ask how to proceed.`;
 else if (current) next = `Change ${current} is in progress. Continue it with the rule-change skill from the step its files show (.ai-runs/${current}/).`;
 else if (dirty) next = "There are uncommitted changes. Ask the user whether to keep them before starting new work.";
@@ -52,9 +52,9 @@ else {
   const todoAc = order.map((id) => acState.find((a) => a.id === id)).find((a) => a && !a.done && !a.perf);
   const perfAc = acState.find((a) => a.perf && !a.done);
   if (todoAc) next = `Build ${todoAc.id} (${todoAc.title}) with /next-ac, after the user agrees.`;
-  else if (perfAc) next = `All functional ACs pass. Run \`make perf\` for ${perfAc.id}, then /rehearse the live rule change.`;
-  else next = "Everything is green. Suggest /rehearse for the live rule change, or fill the ai-log human column.";
+  else if (perfAc) next = `All functional ACs pass. Run \`make perf\` for ${perfAc.id}, then practise the live rule change: /rule-change <text> live on a throwaway branch.`;
+  else next = "Everything is green. Suggest practising the live rule change, or filling the ai-log human column with /ai-log.";
 }
 out.push(`NEXT STEP: ${next}`);
-out.push("Skills: /setup /status /next-ac /rule-change <text> /gate-triage /ai-log /rehearse. Rules: AGENTS.md, docs/rules.md.");
+out.push("Skills: /next-ac, /rule-change <text> [live], /ai-log. Rules: AGENTS.md, docs/rules.md.");
 console.log(out.join("\n"));

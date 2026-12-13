@@ -4,7 +4,7 @@ EXAMPLES ?= $(if $(wildcard examples),examples/worked-examples.json,../examples/
 LOAD_DIR ?= $(if $(wildcard load),load,../load)
 export DATA_DIR EXAMPLES LOAD_DIR
 
-.PHONY: install build gate gate-static test-visible examples perf hooks selftest rule-change
+.PHONY: install build gate gate-static test-visible examples perf hooks selftest
 
 install:          ## install deps
 	npm ci || npm install
@@ -23,7 +23,5 @@ perf: build       ## AC-09: 1,000,000 orders in < 60 s
 hooks:            ## install git hooks (pre-commit + commit-msg)
 	git config core.hooksPath "$$(git rev-parse --show-prefix).githooks"
 	@echo "git hooks -> .githooks"
-selftest:         ## prove the harness works (gate on stub, guards, hooks, rule-change mock runs)
+selftest:         ## prove the harness works (gate on stub, guards, hooks, workflow)
 	@scripts/selftest.sh
-rule-change:      ## make rule-change REQ="text of the change"   (add Y=1 to skip confirmation)
-	@scripts/rule-change.sh $(if $(Y),-y) "$(REQ)"

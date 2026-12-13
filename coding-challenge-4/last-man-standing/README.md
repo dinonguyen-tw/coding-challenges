@@ -1,42 +1,32 @@
 # Last Man Standing - Coding Challenge #4 (AI harness)
 
-Agent-agnostic harness for Coding Challenge #4: an engine stub, tests, gates and a rule-change workflow.
-The agent writes code, and `make gate` decides when the work is done. See `docs/ai-plan.md` for the why.
+Engine stub, tests, gates and a Claude Code setup for CC4. The agent writes code; `make gate` decides when it is done.
+The team README (template, diagram, merger date, scale answer) replaces this file before the deadline.
 
 ## Use it
 
-1. Copy this folder into your team folder `coding-challenge-4/<team>/`, together with `data/`, `examples/`, `load/`
-   (or leave those one level up; the Makefile finds `../data`).
-2. Open Claude Code in that folder and trust it. The SessionStart hook prints the status and the next step; if it says
-   SETUP NEEDED, type `/setup` (= `make install && make hooks && make selftest`, expect `52 ok, 0 failed`).
+1. Open Claude Code in this folder and trust it. The SessionStart hook prints the status and the next step.
+2. First time: `make install && make hooks && make selftest`.
 3. Build the engine one AC at a time: `/next-ac`. Any other change: `/rule-change <text>`.
-4. Live demo: `/rule-change <judge's rule> live`. Practise first with `/rehearse 1` … `/rehearse 6`.
-
-Without Claude Code (CI, other agents): `scripts/rule-change.sh -y "<text>"`, with `AGENT_CMD="codex exec --full-auto"` to swap the agent.
-Both paths run the same steps in `scripts/wf.sh`.
+4. Live demo: `/rule-change <judge's rule> live`.
 
 ## Map
 
 | Path | What |
 | --- | --- |
-| `AGENTS.md` | instructions for any agent (goal, commands, roles, never-list, done) |
-| `CLAUDE.md` | Claude Code entry: imports AGENTS.md, session-start behaviour, skill map |
+| `AGENTS.md` | instructions for any agent: goal, commands, roles, never-list, done |
+| `CLAUDE.md` | Claude Code entry: imports AGENTS.md, session start, skills |
 | `.claude/agents/` | subagents: normalize, spec-test, coder, reviewer |
-| `.claude/skills/` | setup, status, next-ac, rule-change, gate-triage, ai-log, rehearse, cc4-domain |
-| `.claude/hooks/` | session-start (status + next step), protect-paths (per role), stop-gate (Stop + SubagentStop), role |
-| `.claude/settings.json` | permissions (deny-read on gate and holdout) and hook wiring |
+| `.claude/skills/` | rule-change, next-ac, ai-log, cc4-domain |
+| `.claude/hooks/` | session-start (status), protect-paths (per role), stop-gate, role |
+| `scripts/wf.sh` | every workflow step that must not be skipped: red commit, gate rounds, reset, review, record |
+| `Makefile`, `scripts/gate/` | the gate (agents cannot read it) |
 | `docs/rules.md`, `spec/ac.yaml` | rules in words; AC → test IDs |
 | `docs/ai-plan.md`, `docs/ai-log.md`, `spec/CHANGELOG.md` | plan, evidence, rule history |
-| `Makefile`, `scripts/gate/` | the gate (deny-read for agents) |
-| `scripts/wf.sh` | every deterministic workflow step: start, red commit, gate rounds, fail/reset, review, record |
-| `scripts/rule-change.sh`, `scripts/agent.sh` | headless workflow; agent CLI wrapper (`claude -p --agent <role>` by default) |
-| `scripts/status.mjs`, `scripts/rehearse.sh` | status + next step; rehearsal timer |
-| `.githooks/` | pre-commit (static gate), commit-msg (full gate, red-commit rules) |
-| `tests/` | worked examples, required tests, property tests, fake-data generator, holdout |
+| `tests/` | worked examples, required tests, property tests on fake data, holdout |
 | `src/` | engine stub: `createEngine(dataDir).quote(order)` |
 
 ## Limits
 
-- The Claude permission rules for Bash are best effort; the real protection is the hook, the gate's protected-path check and the review.
-- Not yet run with a signed-in Claude Code: the layout follows Claude Code's conventions and the selftest checks it, but the first real session is the true test.
-- The tests have only run against the stub. They compile and fail as expected; the first real engine may show a wrong test. Fix it as a human, in a `test(red)` commit.
+- Not yet run in a signed-in Claude Code session; `make selftest` checks the layout, hooks and workflow with simulated agents.
+- The tests have only run against the stub; the first real engine may expose a wrong test. A human fixes it in a `test(red)` commit.

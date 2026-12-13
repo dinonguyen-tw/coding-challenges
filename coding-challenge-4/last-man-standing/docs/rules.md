@@ -58,4 +58,4 @@ Seen order_id (quoted or rejected) → print its first output again with duplica
 - Before the rule date: vehicle by lane, no extra days, distance_km null, whenever picked up.
 
 ## Rule changes
-Each change from `scripts/rule-change.sh` adds its rule under the AC it affects, with its effective date source, and a row in `spec/CHANGELOG.md`.
+Each change from `/rule-change` adds its rule under the AC it affects, with its effective date source, and a row in `spec/CHANGELOG.md`.

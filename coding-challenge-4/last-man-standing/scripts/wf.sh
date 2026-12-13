@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deterministic steps of a rule change. Called by the /rule-change skill (Claude Code) and by scripts/rule-change.sh (headless).
+# Deterministic steps of a rule change. Called by the /rule-change skill.
 # The agent does the thinking; this script does every check, commit and reset, so no agent can skip one.
 #
 #   wf.sh start "<request text>"   clean-tree check, new change id, base = last green commit  -> prints id
@@ -88,7 +88,7 @@ case "$cmd" in
     echo "$out" | summary > "$d/gate-last.txt"
     if echo "$out" | grep -q "GATE: GREEN" && ! echo "$out" | grep -q "^FAIL perf"; then echo "round $n: GREEN"; exit 0; fi
     echo "round $n: RED"; sed 's/^/  /' "$d/gate-last.txt"
-    sig="$(sha1sum < "$d/gate-last.txt" | cut -c1-12)"
+    sig="$(cksum < "$d/gate-last.txt" | cut -d' ' -f1)"
     if [ "$sig" = "$(meta sig)" ]; then echo "same failure twice - early stop"; exit 3; fi
     setmeta sig "$sig"
     [ "$n" -ge "$max_rounds" ] && { echo "out of rounds ($max_rounds)"; exit 4; }

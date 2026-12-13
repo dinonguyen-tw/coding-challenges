@@ -11,7 +11,7 @@ Commands
 
 Your role decides what you may edit (hook + gate enforce it; set by `scripts/wf.sh`, or `AGENT_ROLE` in headless runs):
 - main (interactive session): `src/`, `docs/`. coder: `src/`. spec-test: `tests/` (not holdout), `spec/`, `docs/rules.md`. reviewer, normalize: nothing.
-- Every change to `src/` for a rule goes through the workflow: `/rule-change` in Claude Code, `scripts/rule-change.sh` elsewhere.
+- Every change to `src/` for a rule goes through the workflow: `/rule-change` in Claude Code; every check and commit is in `scripts/wf.sh`.
 
 Never
 - Copy any value from `data/` into `src/`. Judges use their own data folder.
