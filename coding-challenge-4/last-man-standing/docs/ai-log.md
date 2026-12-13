@@ -18,7 +18,7 @@ Evidence for "Working with AI" (brief 3.1): what we gave the assistant, what it 
 
 | Date | Change | Rule | Agent | Outcome | Human | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | rc-20261213-110945 | Lane is derived from the two addresses after every name goes through one normalise functio | claude | green in 4 round(s), review pass | Chọn sửa test RC-9 bằng địa chỉ thật từ mapping.csv; đọc 8 issue review, cho chạy thêm 1 round sửa 6 issue và bỏ 2 issue brief đã trả lời; khi gate đỏ giả do harness thì chọn sửa harness thay vì reset; phát hiện và yêu cầu sửa lỗi .DS_Store. | gate green (.ai-runs/rc-20261213-110945) |
+| 2026-12-13 | rc-20261213-110945 | Lane is derived from the two addresses after every name goes through one normalise functio | claude | green in 4 round(s), review pass | Phát hiện Finder tạo .DS_Store làm gate chặn sai và yêu cầu sửa. Khi agent báo test RC-9 mâu thuẫn với luật AC-06, đã chọn sửa test bằng địa chỉ thật từ mapping.csv thay vì bỏ ngày merger. Đọc 6 lỗi review, quyết định chạy thêm 1 round và đồng ý bỏ 2 lỗi brief đã trả lời. Khi gate báo đỏ giả do harness, chọn sửa harness thay vì reset code. | gate green (.ai-runs/rc-20261213-110945) |
 | 2026-12-13 | rc-20261213-110945 | Lane is derived from the two addresses after every name goes through one normalise functio | claude | review failed | (same change, see the row above) | 8 issue(s) (.ai-runs/rc-20261213-110945) |
 
 ## Mistakes the AI made and how we caught them
