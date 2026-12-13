@@ -36,4 +36,6 @@ export interface Quote {
 export interface Engine {
   /** Quote one order. Orders are processed in arrival order; the engine keeps run state (capacity, seen ids). */
   quote(order: Order): Quote;
+  /** The reason quote() would reject the order for at the input and address steps, or null. Pure: no run state. */
+  check(order: Order): Reason | null;
 }

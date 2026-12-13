@@ -7,7 +7,8 @@ data folder at run time. Plain numbers are fixed by the brief.
 - Lane: different province → same *region* ? SAME_REGION : CROSS_REGION (truck). Same province → same district ? LOCAL : SAME_PROVINCE (motorbike).
 - From the merger date: LOCAL = same province and same **ward** (2.4.2).
 - One function normalises every name: NFC → trim and collapse spaces → ignore case → drop one leading prefix
-  (Tỉnh, Thành phố, TP, Quận, Q, Huyện, H, Thị xã, TX, Phường, P, Xã, X, Thị trấn, TT) only when a dot, a space or both follow it.
+  (Tỉnh, Thành phố, TP, Quận, Q, Huyện, H, Thị xã, TX, Phường, P, Xã, X, Thị trấn, TT) only when a dot, a space or both follow it
+  ("TP . X" counts as both).
   "Quận 1" = "Q.1" = "Q. 1" = "q 1". "HCM" ≠ Hồ Chí Minh. Only one prefix is dropped; a name is never stripped to empty; no diacritic removal.
 - Effective date of the ward-level LOCAL rule: `effective_from` in mapping.csv, order date >= it. Everything else in AC-01 applies on all dates.
 

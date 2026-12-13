@@ -4,7 +4,7 @@ A quote engine for Mini Delivery/works: one JSON order per line in, one quote pe
 
 ## Team members
 
-- TBD (name, role)
+- Dino ([@Dino-000](https://github.com/Dino-000))
 
 ## How to run
 
@@ -14,7 +14,7 @@ Needs Node 20 or later (developed on Node 24) and bash. From the challenge folde
 ./last-man-standing/run.sh data < orders.jsonl > quotes.jsonl
 ```
 
-`run.sh [data_dir]` reads `./data` when no folder is given. On a fresh clone it first runs `npm ci` (network needed once) and compiles; that output goes to stderr.
+`run.sh [data_dir]` reads `./data` when no folder is given, else `../data` (so it also works from the team folder). On a fresh clone it first runs `npm ci` (network needed once) and compiles; that output goes to stderr.
 
 From the team folder:
 
@@ -24,6 +24,8 @@ From the team folder:
 | `make examples` | run `examples/worked-examples.json` through `run.sh` and compare (the one command) |
 | `make gate` | lint, typecheck, guards and all tests |
 | `make perf` | 1,000,000 orders, must finish under 60 s |
+| `./run.sh ../data --recheck` | bonus: read a messy address again before rejecting the order (see below) |
+| `make eval-address` | bonus: accuracy of the address reader, rules only and per local model |
 
 Measured on an Apple M5 Pro with Node 24: 1,000,000 orders in about 2.9 s.
 
@@ -68,6 +70,23 @@ A failed check at any step ends in a rejected quote with its reason.
 [`tools/roads/`](tools/roads/) builds a `roads.json` that joins all 63 provinces from OpenStreetMap data, with
 driving distances from OSRM and only roads that stay in Vietnam. The engine itself is unchanged; its README says
 where every value comes from and how to run with this map.
+
+## Messy addresses with a local LLM (bonus)
+
+[`address-llm/`](address-llm/README.md) turns text like `F12 Q.Go Vap TPHCM` or `Saigon Q1` into
+`{province, district, ward}`.
+
+- **Off by default.** `./run.sh ../data --recheck` turns it on. Then the engine calls it **only** for an order it would
+  reject for its address (`UNKNOWN_PROVINCE`, `MISSING_DISTRICT`, `UNKNOWN_WARD`, `UNKNOWN_NEW_ADDRESS`), and uses the
+  fixed address only if it passes the same checks. Valid orders never reach it.
+- **Rules first, LLM second.** Rules handle missing diacritics, `q1`, `p.`, `F12` and initials built from the data. A
+  local model (Ollama: qwen2.5:7b or llama3.1:8b) reads only what the rules cannot, with temperature 0 and JSON output
+  limited to the provinces in `provinces.json`. Every answer is checked against the data again, so the model cannot
+  invent a place. Without Ollama it uses the rules only.
+- **Separate folder.** It imports nothing from the engine; the engine loads it at run time.
+- **Measured, not assumed.** `make eval-address` runs 103 messy addresses (14 must be rejected), and runs each model
+  also without any help from our data, to show what the model works out by itself. Rules alone: 59% exactly right,
+  0 wrong answers, 14/14 rejects.
 
 ## Merger date: what we do and why
 
@@ -120,6 +139,8 @@ Today's program is one process with all state in memory. It would not reach 20,0
 - `tests/required.test.ts`: the five tests the brief asks for (both backward compatibility rules, a hub that fills up, a duplicate, an indirect route).
 - `tests/unit/`: rounding, blocks, surcharge cap, `TOO_HEAVY` boundary, slip past the merger, `NO_ROUTE`, bad lines.
 - `tests/property.test.ts`: output shape, determinism, duplicates, on generated data.
+- `tests/robustness.test.ts`: `run.sh` with no arguments, "TP . X".
+- `tests/address/`: the address reader and recheck before reject (a fake LLM; every worked example written messy gets the same quote).
 - `tests/rc/`: tests added by rule changes. `tests/holdout/`: tests the coding agents may not read.
 
 ## How we worked with AI
@@ -144,5 +165,4 @@ We used Claude Code inside a small harness: the agent writes, scripts decide whe
 ## With more time
 
 - Move the duplicate store and hub counters out of process, as in the scale answer.
-- A `roads.json` for all 63 provinces built from coordinates.
-- Free-text addresses turned into structured input by an LLM.
+- Run `make eval-address` with more local models and a larger set of real messy addresses.

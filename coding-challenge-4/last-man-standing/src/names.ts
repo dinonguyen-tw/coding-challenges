@@ -3,7 +3,8 @@
 
 // Longest first, so "thành phố" wins over shorter prefixes that share its start.
 const PREFIXES = ["thành phố", "thị trấn", "thị xã", "phường", "huyện", "quận", "tỉnh", "xã", "tp", "tx", "tt", "q", "h", "p", "x"];
-const PREFIX_RE = new RegExp(`^(?:${PREFIXES.join("|")})(?:\\. ?| )`);
+// "TP . X" (space, dot, space) counts as "a dot and a space".
+const PREFIX_RE = new RegExp(`^(?:${PREFIXES.join("|")})(?: ?\\. ?| )`);
 
 const cache = new Map<string, string>();
 const CACHE_LIMIT = 100_000;

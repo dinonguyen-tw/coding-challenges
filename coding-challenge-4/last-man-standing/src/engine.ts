@@ -1,5 +1,5 @@
 // The pipeline and the run state. Each step lives in its own module; this file only calls them in order.
-import { toPlace } from "./address.js";
+import { type Place, toPlace } from "./address.js";
 import { loadData } from "./data.js";
 import { toDay, toIso } from "./dates.js";
 import { checkInput } from "./input.js";
@@ -21,16 +21,23 @@ export function createEngine(dataDir: string): Engine {
     distance_km: null, pickup_date: null, promised_date: null, duplicate: false, reason,
   });
 
-  // ---- the pipeline: only calls the steps in order ----
-  function price(o: Order): Quote {
+  /** Steps 1-2 (input checks, addresses by date): pure, shared by quote() and check(). */
+  function readOrder(o: Order): { day: number; from: Place; to: Place } | Reason {
     const day = typeof o.created_at === "string" ? toDay(o.created_at) : NaN;
     const bad = checkInput(data, o, day);
-    if (bad) return reject(o.order_id, bad);
-
+    if (bad) return bad;
     const from = toPlace(data, o.from, day);
-    if (typeof from === "string") return reject(o.order_id, from);
+    if (typeof from === "string") return from;
     const to = toPlace(data, o.to, day);
-    if (typeof to === "string") return reject(o.order_id, to);
+    if (typeof to === "string") return to;
+    return { day, from, to };
+  }
+
+  // ---- the pipeline: only calls the steps in order ----
+  function price(o: Order): Quote {
+    const read = readOrder(o);
+    if (typeof read === "string") return reject(o.order_id, read);
+    const { day, from, to } = read;
 
     const lane = laneOf(data, from, to);
     const route = routeOf(lane, from, to, day);
@@ -53,6 +60,10 @@ export function createEngine(dataDir: string): Engine {
   }
 
   return {
+    check(o: Order): Reason | null {
+      const read = readOrder(o);
+      return typeof read === "string" ? read : null;
+    },
     quote(order: Order): Quote {
       const first = seen.get(order.order_id);
       if (first) return { ...first, duplicate: true };

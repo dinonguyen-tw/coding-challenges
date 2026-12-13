@@ -2,11 +2,13 @@
   "name": "cc4-quote-engine",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint src tests scripts",
+    "lint": "eslint src tests scripts address-llm",
     "test": "vitest run"
   },
   "devDependencies": {
@@ -17,5 +19,8 @@
     "typescript-eslint": "^8.0.0",
     "vitest": "^2.1.0",
     "yaml": "^2.6.0"
+  },
+  "dependencies": {
+    "lru-cache": "^11.6.0"
   }
 }
