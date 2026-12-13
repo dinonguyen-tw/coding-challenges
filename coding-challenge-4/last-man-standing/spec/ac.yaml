@@ -18,15 +18,15 @@ acs:
   - id: AC-04
     title: Input checks in fixed order, first failure wins, both addresses per check
     brief: "2.2 step 5, 2.7"
-    tests: [EX-order-0004, PROP-output-shape]
+    tests: [EX-order-0004, PROP-output-shape, UNIT-check-order]
   - id: AC-05
     title: Dispatch - hub, pickup day by capacity, promised date, TOO_HEAVY
     brief: "2.3"
-    tests: [EX-order-0011-to-0013, EX-order-0015, EX-order-0016-and-0017, REQ-hub-fills, UNIT-too-heavy]
+    tests: [EX-order-0011-to-0013, EX-order-0015, EX-order-0016-and-0017, REQ-hub-fills, UNIT-too-heavy, UNIT-full-across-merger]
   - id: AC-06
     title: Merger day - convert addresses, ward-level LOCAL, mapping rejections, hubs follow provinces
     brief: "2.4 rules 1-6"
-    tests: [EX-order-0007, EX-order-0008, EX-order-0009, EX-order-0010, EX-order-0014, UNIT-slip]
+    tests: [EX-order-0007, EX-order-0008, EX-order-0009, EX-order-0010, EX-order-0014, UNIT-slip, UNIT-mapping-reject]
   - id: AC-07
     title: Backward compatibility - old orders keep price; old addresses still work
     brief: "2.4 backward compatibility"
