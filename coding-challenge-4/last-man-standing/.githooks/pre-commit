@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fast checks on every commit (lint, typecheck, literal guard, protected paths, AC coverage).
+# Tests run in commit-msg, because a red commit (test(red): ...) is allowed to fail them.
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root" && make -s gate-static

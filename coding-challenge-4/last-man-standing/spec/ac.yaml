@@ -1,0 +1,48 @@
+# Acceptance criteria -> test IDs. Source of truth for traceability.
+# Rules: every AC needs at least one test ID (or perf: true). Every [ID] used in tests/ must appear here.
+# Test IDs are the [BRACKET] prefix of a test title. EX = worked example, REQ = required by brief 3.1,
+# PROP = property test, HO = holdout (humans only), RC = added by a rule change.
+# Build order used by the SessionStart status and the /next-ac skill.
+build_order: [AC-04, AC-01, AC-02, AC-03, AC-05, AC-08, AC-06, AC-07, AC-10, AC-09]
+acs:
+  - id: AC-01
+    title: Lane from the two addresses; one name-normalising function
+    brief: "2.2 step 1"
+    tests: [EX-order-0001, EX-order-0002, EX-order-0003, EX-order-0005, HO-names]
+  - id: AC-02
+    title: Chargeable weight (actual vs volume) and base fee by blocks
+    brief: "2.2 step 2"
+    tests: [EX-order-0003, EX-order-0006, EX-order-0011-to-0013]
+  - id: AC-03
+    title: Fuel surcharge by vehicle, cap, three roundings, total
+    brief: "2.2 steps 3-4"
+    tests: [EX-order-0001, EX-order-0007, EX-order-0018, PROP-output-shape]
+  - id: AC-04
+    title: Input checks in fixed order, first failure wins, both addresses per check
+    brief: "2.2 step 5, 2.7"
+    tests: [EX-order-0004, PROP-output-shape]
+  - id: AC-05
+    title: Dispatch - hub, pickup day by capacity, promised date, TOO_HEAVY
+    brief: "2.3"
+    tests: [EX-order-0011-to-0013, EX-order-0015, EX-order-0016-and-0017, REQ-hub-fills]
+  - id: AC-06
+    title: Merger day - convert addresses, ward-level LOCAL, mapping rejections, hubs follow provinces
+    brief: "2.4 rules 1-6"
+    tests: [EX-order-0007, EX-order-0008, EX-order-0009, EX-order-0010, EX-order-0014]
+  - id: AC-07
+    title: Backward compatibility - old orders keep price; old addresses still work
+    brief: "2.4 backward compatibility"
+    tests: [REQ-old-price, REQ-old-address, EX-order-0008]
+  - id: AC-08
+    title: Duplicate order_id echoes first output with duplicate=true, takes no capacity
+    brief: "2.8.1"
+    tests: [REQ-duplicate, PROP-duplicate]
+  - id: AC-09
+    title: 1,000,000 orders in under 60 s, deterministic, streaming
+    brief: "2.8.2"
+    perf: true
+    tests: [PROP-determinism]
+  - id: AC-10
+    title: Distance rule - depot, shortest route, vehicle by km, extra days, NO_ROUTE
+    brief: "2.5"
+    tests: [EX-order-0018, EX-order-0019, EX-order-0020, EX-order-0021, EX-order-0022, REQ-indirect-route]
