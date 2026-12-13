@@ -22,7 +22,8 @@ describe("own road map", () => {
   it("[UNIT-roads-sane] AC-10: known distances are plausible and the engine reads the map", () => {
     const r = roads();
     const north = oracleDistance(r, "Hà Nội", "Hồ Chí Minh")!;
-    expect(north).toBeGreaterThan(1_500);
+    // Highway 1 is about 1,700 km; a shorter route has left the country through Laos and Cambodia.
+    expect(north).toBeGreaterThan(1_600);
     expect(north).toBeLessThan(1_900);
     expect(oracleDistance(r, "Hồ Chí Minh", "Bình Dương")!).toBeLessThan(60);
 
