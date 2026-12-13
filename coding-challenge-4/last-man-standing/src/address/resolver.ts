@@ -1,8 +1,8 @@
 // The address pipeline: rules first, then cache, then the LLM; every LLM answer is checked against the data again.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { LRUCache } from "lru-cache";
 import type { Data } from "../data.js";
 import { normalise } from "../names.js";
+import { createCache } from "./cache.js";
 import { looksLike, topCandidates } from "./candidates.js";
 import { DISTRICT_PREFIXES, WARD_PREFIXES, fold, foldTokens, numberedDistrict, numberedWard, squash } from "./fold.js";
 import { buildGazetteer, type Gazetteer, type Place } from "./gazetteer.js";
@@ -102,11 +102,10 @@ export function createResolver(data: Data, opts: ResolverOptions = {}): Resolver
   const mode = opts.mode ?? "full";
   const schema = schemaFor(gz, mode);
   const system = systemPrompt(gz, mode);
-  // A miss is cached as "none" (LRUCache cannot hold null).
-  const cache = new LRUCache<string, LlmAnswer | "none">({ max: opts.cacheMax ?? 100_000 });
+  const cache = createCache<LlmAnswer>(opts.cacheMax ?? 100_000);
   const cacheKey = (text: string): string => `${llm?.model ?? ""}\u0000${mode}\u0000${fold(text)}`;
   if (opts.cacheFile && existsSync(opts.cacheFile)) {
-    for (const [k, v] of Object.entries(JSON.parse(readFileSync(opts.cacheFile, "utf8")) as Record<string, LlmAnswer | null>)) cache.set(k, v ?? "none");
+    for (const [k, v] of Object.entries(JSON.parse(readFileSync(opts.cacheFile, "utf8")) as Record<string, LlmAnswer | null>)) cache.set(k, v);
   }
   let llmCalls = 0;
 
@@ -118,7 +117,7 @@ export function createResolver(data: Data, opts: ResolverOptions = {}): Resolver
   async function ask(text: string): Promise<{ answer: LlmAnswer | null; cached: boolean }> {
     const key = cacheKey(text);
     const hit = cache.get(key);
-    if (hit !== undefined) return { answer: hit === "none" ? null : hit, cached: true };
+    if (hit !== undefined) return { answer: hit, cached: true };
     llmCalls++;
     let answer: LlmAnswer | null = null;
     try {
@@ -127,7 +126,7 @@ export function createResolver(data: Data, opts: ResolverOptions = {}): Resolver
         answer = { province: raw.province, district: raw.district ?? null, ward: raw.ward ?? null, confidence: raw.confidence };
       }
     } catch { answer = null; }
-    cache.set(key, answer ?? "none");
+    cache.set(key, answer);
     return { answer, cached: false };
   }
 
