@@ -43,4 +43,4 @@ acs:
   - id: AC-10
     title: Distance rule - depot, shortest route, vehicle by km, extra days, NO_ROUTE
     brief: "2.5"
-    tests: [EX-order-0018, EX-order-0019, EX-order-0020, EX-order-0021, EX-order-0022, REQ-indirect-route, UNIT-no-route]
+    tests: [EX-order-0018, EX-order-0019, EX-order-0020, EX-order-0021, EX-order-0022, REQ-indirect-route, UNIT-no-route, UNIT-roads-63, UNIT-roads-sane]
