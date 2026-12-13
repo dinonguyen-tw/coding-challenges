@@ -1,5 +1,6 @@
 // The address pipeline: rules first, then cache, then the LLM; every LLM answer is checked against the data again.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { LRUCache } from "lru-cache";
 import type { Data } from "../data.js";
 import { normalise } from "../names.js";
 import { looksLike, topCandidates } from "./candidates.js";
@@ -25,7 +26,7 @@ export interface Resolution extends Place {
  */
 export type ResolverMode = "full" | "enum" | "pure";
 
-export interface ResolverOptions { llm?: LlmClient | null; minConfidence?: number; cacheFile?: string; candidates?: number; mode?: ResolverMode }
+export interface ResolverOptions { llm?: LlmClient | null; minConfidence?: number; cacheFile?: string; candidates?: number; mode?: ResolverMode; cacheMax?: number }
 
 const UNKNOWN = "UNKNOWN";
 
@@ -101,10 +102,11 @@ export function createResolver(data: Data, opts: ResolverOptions = {}): Resolver
   const mode = opts.mode ?? "full";
   const schema = schemaFor(gz, mode);
   const system = systemPrompt(gz, mode);
-  const cache = new Map<string, LlmAnswer | null>();
+  // A miss is cached as "none" (LRUCache cannot hold null).
+  const cache = new LRUCache<string, LlmAnswer | "none">({ max: opts.cacheMax ?? 100_000 });
   const cacheKey = (text: string): string => `${llm?.model ?? ""}\u0000${mode}\u0000${fold(text)}`;
   if (opts.cacheFile && existsSync(opts.cacheFile)) {
-    for (const [k, v] of Object.entries(JSON.parse(readFileSync(opts.cacheFile, "utf8")) as Record<string, LlmAnswer | null>)) cache.set(k, v);
+    for (const [k, v] of Object.entries(JSON.parse(readFileSync(opts.cacheFile, "utf8")) as Record<string, LlmAnswer | null>)) cache.set(k, v ?? "none");
   }
   let llmCalls = 0;
 
@@ -115,7 +117,8 @@ export function createResolver(data: Data, opts: ResolverOptions = {}): Resolver
 
   async function ask(text: string): Promise<{ answer: LlmAnswer | null; cached: boolean }> {
     const key = cacheKey(text);
-    if (cache.has(key)) return { answer: cache.get(key)!, cached: true };
+    const hit = cache.get(key);
+    if (hit !== undefined) return { answer: hit === "none" ? null : hit, cached: true };
     llmCalls++;
     let answer: LlmAnswer | null = null;
     try {
@@ -124,7 +127,7 @@ export function createResolver(data: Data, opts: ResolverOptions = {}): Resolver
         answer = { province: raw.province, district: raw.district ?? null, ward: raw.ward ?? null, confidence: raw.confidence };
       }
     } catch { answer = null; }
-    cache.set(key, answer);
+    cache.set(key, answer ?? "none");
     return { answer, cached: false };
   }
 
@@ -144,7 +147,7 @@ export function createResolver(data: Data, opts: ResolverOptions = {}): Resolver
   return {
     get llmCalls() { return llmCalls; },
     save() {
-      if (opts.cacheFile && cache.size > 0) writeFileSync(opts.cacheFile, JSON.stringify(Object.fromEntries(cache), null, 0));
+      if (opts.cacheFile && cache.size > 0) writeFileSync(opts.cacheFile, JSON.stringify(Object.fromEntries(cache.entries()), null, 0));
     },
     async resolve(text: string): Promise<Resolution> {
       if (mode !== "full") return ablation(text);
