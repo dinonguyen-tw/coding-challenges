@@ -1,16 +1,32 @@
 # Creative bonus: messy address -> structured input (local LLM)
 
-`address-llm/address.sh [data_dir] [--orders] [--model M] [--no-llm]` turns free text such as `F12 Q.Go Vap TPHCM` or
-`Saigon Q1` into `{province, district, ward}` from the data folder. It is a separate pre-pass:
-`address-llm/address.sh ../data --orders < messy.jsonl | ./run.sh ../data`. `run.sh` and the engine are unchanged, so the
-1M-order path never waits for a model.
+A separate folder: the engine does not import it at build time, and the address module imports nothing from the engine
+(it gets an `AddressBook`: provinces + mapping rows).
+
+## In the engine: recheck before reject (`./run.sh [data] --recheck`, or `CC4_ADDRESS_RECHECK=1`)
+
+Off by default, so the judges' runs and tests see the plain engine. When on, `src/recheck.ts`:
+
+1. `engine.check(order)` (pure, no run state) gives the reason `quote()` would reject for.
+2. Only for an address reason (`UNKNOWN_PROVINCE`, `MISSING_DISTRICT`, `UNKNOWN_WARD`, `UNKNOWN_NEW_ADDRESS`) each side
+   is read again as one line of text by this module. Valid orders and other rejections never reach it.
+3. The fixed order is used only if it clears the address checks (one side, then the other, then both); otherwise the
+   original order is quoted and rejected as before.
+
+`address-llm/dist` is loaded at run time (`run.sh --recheck` builds it). Missing build, no Ollama, or no model =
+rules only. 1M clean orders: about 8 s without recheck, about 10.5 s with it (container numbers).
+
+## On its own
+
+`address-llm/address.sh [data_dir] [--orders] [--model M] [--no-llm]`: one messy address per line in, JSON out.
 
 ## Pipeline (`address-llm/src/`, no import from the engine: it gets an `AddressBook` of provinces + mapping rows)
 
 1. **Rules** (`rules.ts`): fold diacritics and case, read unit prefixes (`p.`, `F12`, `q1`, `huyện`), match names from
    `provinces.json` and `mapping.csv` (plus unique initials like `hcm`, built from the data). A mapping row, a new ward,
    or a district and ward both marked by prefixes = done, no LLM.
-2. **Cache** (`cache.ts`), keyed by model + mode + folded text. L1: `lru-cache` in the process, bounded by `cacheMax`
+2. **Cache** (`cache.ts`). Addresses the rules read: a result LRU (memory only, deterministic). LLM answers, keyed by
+   model + mode + text (case and spaces ignored, diacritics kept); a failed call is never cached. L1: `lru-cache` in the process, bounded by `cacheMax`
    (default 100k); the hot path reads only this. L2: SQLite (`node:sqlite`, no native build), `.address-cache.db`:
    preloaded into L1 at start (newest first), written through on each new LLM answer, read only on an L1 miss after
    L1 has spilled (so a brand-new key never touches disk). Restart = same answers, no new LLM calls. Node without
