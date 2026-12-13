@@ -85,13 +85,13 @@ export function loadData(dir: string): Data {
   const provinces = new Map<string, string>();
   for (const p of readJson<string[]>(dir, "provinces.json")) provinces.set(normalise(p), p);
   const regions = new Map<string, string>();
-  for (const [p, r] of Object.entries(readJson<Record<string, string>>(dir, "regions.json"))) regions.set(canonical(provinces, p), r);
+  for (const [p, r] of Object.entries(readJson<Record<string, string>>(dir, "regions.json"))) regions.set(canonical(provinces, p), normalise(r));
 
   const capRaw = readJson<{ effective_from: string; motorbike_kg_per_day: Record<string, number>; truck_kg_per_day: Record<string, number> }[]>(dir, "capacity.json");
   const capacity: CapacityBoard[] = capRaw.map((b) => ({
     day: toDay(b.effective_from),
     motorbike: new Map(Object.entries(b.motorbike_kg_per_day).map(([k, v]) => [canonical(provinces, k), v])),
-    truck: new Map(Object.entries(b.truck_kg_per_day)),
+    truck: new Map(Object.entries(b.truck_kg_per_day).map(([k, v]) => [normalise(k), v])),
   })).sort((a, b) => a.day - b.day);
 
   const oldAddresses = new Map<string, MappingRow>();
