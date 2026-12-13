@@ -3,6 +3,7 @@
 role="$1"; p="${2#./}"
 deny() { echo "R5: role '$role' may not change '$p' ($1)"; exit 1; }
 case "$p" in .ai-runs/*) exit 0 ;; esac   # workflow scratch (transcripts, agent replies) for every role
+case "$p" in .DS_Store|*/.DS_Store) exit 0 ;; esac   # macOS Finder metadata, never part of the work
 case "$role" in
   human) exit 0 ;;
   coder)

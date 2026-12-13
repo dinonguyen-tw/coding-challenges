@@ -4,3 +4,4 @@ dist/
 .ai-runs/
 .claude/state/
 .claude/settings.local.json
+.DS_Store
