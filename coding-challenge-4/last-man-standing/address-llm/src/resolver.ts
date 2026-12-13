@@ -1,7 +1,6 @@
 // The address pipeline: rules first, then cache, then the LLM; every LLM answer is checked against the data again.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { AddressBook } from "./book.js";
-import { createCache } from "./cache.js";
+import { type CacheStats, createCache } from "./cache.js";
 import { looksLike, topCandidates } from "./candidates.js";
 import { DISTRICT_PREFIXES, WARD_PREFIXES, bare, fold, foldTokens, numberedDistrict, numberedWard, squash } from "./fold.js";
 import { buildGazetteer, type Gazetteer, type Place } from "./gazetteer.js";
@@ -89,8 +88,8 @@ function ground(name: unknown, known: string[], text: string, prefixes: string[]
 
 export interface Resolver {
   resolve(text: string): Promise<Resolution>;
-  /** Writes the LLM cache to disk (if a cache file was given). */
-  save(): void;
+  /** Cache counters: L1 hits, SQLite reads (L1 misses) and writes. */
+  stats(): CacheStats;
   readonly llmCalls: number;
 }
 
@@ -101,11 +100,8 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
   const mode = opts.mode ?? "full";
   const schema = schemaFor(gz, mode);
   const system = systemPrompt(gz, mode);
-  const cache = createCache<LlmAnswer>(opts.cacheMax ?? 100_000);
-  const cacheKey = (text: string): string => `${llm?.model ?? ""}\u0000${mode}\u0000${fold(text)}`;
-  if (opts.cacheFile && existsSync(opts.cacheFile)) {
-    for (const [k, v] of Object.entries(JSON.parse(readFileSync(opts.cacheFile, "utf8")) as Record<string, LlmAnswer | null>)) cache.set(k, v);
-  }
+  const cache = createCache<LlmAnswer>(opts.cacheMax ?? 100_000, opts.cacheFile);
+  const cacheKey = (text: string): string => `${llm?.model ?? ""}|${mode}|${fold(text)}`;
   let llmCalls = 0;
 
   const done = (text: string, place: Place, status: Resolution["status"], method: Resolution["method"], confidence: number, note?: string): Resolution =>
@@ -144,9 +140,7 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
 
   return {
     get llmCalls() { return llmCalls; },
-    save() {
-      if (opts.cacheFile && cache.size > 0) writeFileSync(opts.cacheFile, JSON.stringify(Object.fromEntries(cache.entries()), null, 0));
-    },
+    stats: () => cache.stats(),
     async resolve(text: string): Promise<Resolution> {
       if (mode !== "full") return ablation(text);
       const rules = parseRules(gz, text);

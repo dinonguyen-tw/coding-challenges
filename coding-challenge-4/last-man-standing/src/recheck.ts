@@ -57,5 +57,6 @@ export async function loadAddressFixer(dataDir: string): Promise<AddressFixer | 
   const off = process.env.CC4_LLM === "off";
   const { client, reason } = off ? { client: null, reason: "LLM off (CC4_LLM=off)" } : await mod.connectOllama();
   process.stderr.write(`recheck: ${client ? reason : `${reason}; rules only`}\n`);
-  return mod.createResolver(mod.loadBook(dataDir), { llm: client });
+  // LLM answers persist in SQLite across runs (CC4_ADDRESS_CACHE, default .address-cache.db).
+  return mod.createResolver(mod.loadBook(dataDir), { llm: client, cacheFile: process.env.CC4_ADDRESS_CACHE ?? ".address-cache.db" });
 }

@@ -20,7 +20,7 @@ interface Address { province: string; district?: string | null; ward?: string | 
 const off = flag("--no-llm") || process.env.CC4_LLM === "off";
 const { client, reason } = off ? { client: null, reason: "LLM fallback off (--no-llm)" } : await connectOllama({ model: value("--model") });
 process.stderr.write(`address: ${client ? reason : `${reason}; rules only`}\n`);
-const resolver = createResolver(book, { llm: client, cacheFile: value("--cache") ?? ".address-cache.json" });
+const resolver = createResolver(book, { llm: client, cacheFile: value("--cache") ?? ".address-cache.db" });
 
 const toText = (a: unknown): string | null => {
   if (typeof a === "string") return a;
@@ -46,4 +46,3 @@ for await (const line of rl) {
   if (out.length >= 10_000) { process.stdout.write(out.join("\n") + "\n"); out.length = 0; }
 }
 if (out.length) process.stdout.write(out.join("\n") + "\n");
-resolver.save();
