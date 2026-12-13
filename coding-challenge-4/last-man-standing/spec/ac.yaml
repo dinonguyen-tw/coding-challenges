@@ -2,8 +2,6 @@
 # Rules: every AC needs at least one test ID (or perf: true). Every [ID] used in tests/ must appear here.
 # Test IDs are the [BRACKET] prefix of a test title. EX = worked example, REQ = required by brief 3.1,
 # PROP = property test, HO = holdout (humans only), RC = added by a rule change.
-# Build order used by the SessionStart status and the /next-ac skill.
-build_order: [AC-04, AC-01, AC-02, AC-03, AC-05, AC-08, AC-06, AC-07, AC-10, AC-09]
 acs:
   - id: AC-01
     title: Lane from the two addresses; one name-normalising function

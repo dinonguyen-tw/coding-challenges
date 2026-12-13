@@ -21,7 +21,6 @@ Agents see the rules, not the checks: `scripts/gate/`, `tests/holdout/` and `.ga
 ## Workflow (`/rule-change`)
 
 normalize → human confirms → spec-test → `wf.sh red` → coder + `wf.sh round` (max 3, early stop on a repeated failure, then reset to the last green commit) → reviewer → `wf.sh record` (changelog + ai-log + `feat` commit).
-Build order for the ACs: AC-04 → 01 → 02 → 03 → 05 → 08 → 06 → 07 → 10 → 09 (`/next-ac`).
 
 ## Rehearsal for the live rule change
 

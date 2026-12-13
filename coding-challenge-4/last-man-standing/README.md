@@ -1,13 +1,13 @@
 # Last Man Standing - Coding Challenge #4 (AI harness)
 
-Engine stub, tests, gates and a Claude Code setup for CC4. The agent writes code; `make gate` decides when it is done.
+Quote engine, tests, gates and a Claude Code setup for CC4. The agent writes code; `make gate` decides when it is done.
 The team README (template, diagram, merger date, scale answer) replaces this file before the deadline.
 
 ## Use it
 
 1. Open Claude Code in this folder and trust it. The SessionStart hook prints the status and the next step.
 2. First time: `make install && make hooks && make selftest`.
-3. Build the engine one AC at a time: `/next-ac`. Any other change: `/rule-change <text>`.
+3. Run it: `./run.sh [data_dir] < orders.jsonl > quotes.jsonl`. Any rule change: `/rule-change <text>`.
 4. Live demo: `/rule-change <judge's rule> live`.
 
 ## Map
@@ -17,16 +17,16 @@ The team README (template, diagram, merger date, scale answer) replaces this fil
 | `AGENTS.md` | instructions for any agent: goal, commands, roles, never-list, done |
 | `CLAUDE.md` | Claude Code entry: imports AGENTS.md, session start, skills |
 | `.claude/agents/` | subagents: normalize, spec-test, coder, reviewer |
-| `.claude/skills/` | rule-change, next-ac, ai-log, cc4-domain |
+| `.claude/skills/` | rule-change, ai-log, cc4-domain |
 | `.claude/hooks/` | session-start (status), protect-paths (per role), stop-gate, role |
 | `scripts/wf.sh` | every workflow step that must not be skipped: red commit, gate rounds, reset, review, record |
 | `Makefile`, `scripts/gate/` | the gate (agents cannot read it) |
 | `docs/rules.md`, `spec/ac.yaml` | rules in words; AC → test IDs |
 | `docs/ai-plan.md`, `docs/ai-log.md`, `spec/CHANGELOG.md` | plan, evidence, rule history |
 | `tests/` | worked examples, required tests, property tests on fake data, holdout |
-| `src/` | engine stub: `createEngine(dataDir).quote(order)` |
+| `src/` | the engine: `createEngine(dataDir).quote(order)`, one function per pipeline step |
 
 ## Limits
 
 - Not yet run in a signed-in Claude Code session; `make selftest` checks the layout, hooks and workflow with simulated agents.
-- The tests have only run against the stub; the first real engine may expose a wrong test. A human fixes it in a `test(red)` commit.
+- If a test looks wrong, a human fixes it in a `test(red)` commit (as with RC-9, see docs/ai-log.md).

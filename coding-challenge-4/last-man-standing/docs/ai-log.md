@@ -10,7 +10,7 @@ Evidence for "Working with AI" (brief 3.1): what we gave the assistant, what it 
 | `AGENTS.md` | goal, commands, forbidden paths, definition of done (every agent reads it) |
 | `CLAUDE.md` | Claude Code entry: imports AGENTS.md, session start, skill map |
 | `.claude/agents/*.md` | subagents: normalize, spec-test, coder, reviewer |
-| `.claude/skills/*/SKILL.md` | workflow and knowledge skills (rule-change, next-ac, cc4-domain, ...) |
+| `.claude/skills/*/SKILL.md` | workflow and knowledge skills (rule-change, ai-log, cc4-domain) |
 | `docs/rules.md`, `spec/ac.yaml` | domain rules in words, AC → test IDs |
 | `.claude/settings.json`, `.claude/hooks/` | permissions (deny-read on gate and holdout) and hooks |
 

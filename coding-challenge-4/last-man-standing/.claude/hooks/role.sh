@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the active role. Order: AGENT_ROLE env (headless runs) > subagent name from the hook input > .claude/state/role > main.
+# Prints the active role. Order: AGENT_ROLE env (set by scripts/wf.sh for gate runs) > subagent name from the hook input > .claude/state/role > main.
 # Usage: role.sh [hook-input-json]
 root="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 if [ -n "${AGENT_ROLE:-}" ]; then echo "$AGENT_ROLE"; exit 0; fi

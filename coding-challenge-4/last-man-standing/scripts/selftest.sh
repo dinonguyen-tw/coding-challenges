@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Proves the harness works on the stub engine: gate, guards, hooks, and the wf.sh workflow (agents simulated).
+# Proves the harness works: gate, guards, hooks, and the wf.sh workflow (agents simulated in a sandbox with a stub).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 here="$PWD"
@@ -8,7 +8,7 @@ export LOAD_DIR=/nonexistent   # no perf inside the selftest
 pass=0; fail=0
 t() { if eval "$2" >/dev/null 2>&1; then echo "  ok   $1"; pass=$((pass + 1)); else echo "  FAIL $1"; fail=$((fail + 1)); fi; }
 
-echo "gate on the current engine (stub at first, real engine later)"
+echo "gate on the current engine"
 out="$(make -s gate 2>&1)"
 t "every static step passes, gate prints a verdict" '! echo "$out" | grep -qE "^FAIL (lint|typecheck|literals|protected|ac-coverage)" && echo "$out" | grep -qE "GATE: (RED|GREEN)"'
 t "failures (if any) grouped by AC, no expected values leak" '{ echo "$out" | grep -q "GATE: GREEN" || echo "$out" | grep -q "FAIL AC-"; } && ! echo "$out" | grep -qiE "expected|toEqual|holdout"'
@@ -23,7 +23,7 @@ t "spec-test: tests/ yes, holdout and src/ no" '[ "$(hook spec-test tests/rc/a.t
 t "main: docs/ yes, tests/ no; reviewer read-only" '[ "$(hook main docs/x.md)$(hook main tests/a.test.ts)$(hook reviewer src/e.ts)" = 022 ]'
 t "role read from the subagent name" '[ "$(CLAUDE_PROJECT_DIR="$here" .claude/hooks/role.sh "{\"agent_type\":\"spec-test\"}")" = spec-test ]'
 ss="$(CLAUDE_PROJECT_DIR="$here" .claude/hooks/session-start.sh </dev/null 2>&1)"
-t "SessionStart prints AC progress and a NEXT STEP" 'echo "$ss" | grep -q "^ACs: AC-01" && echo "$ss" | grep -q "^NEXT STEP: "'
+t "SessionStart prints AC progress and a NEXT STEP" 'echo "$ss" | grep -q "^ACs: " && echo "$ss" | grep -q "^NEXT STEP: "'
 for f in .claude/agents/*.md .claude/skills/*/SKILL.md; do t "frontmatter: $f" 'sed -n 2p "$f" | grep -q "^name: "'; done
 
 echo "workflow (wf.sh) in a temp repo, agents simulated"

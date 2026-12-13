@@ -8,7 +8,6 @@ Open your first reply with that status in one or two lines and propose the next 
 If it says SETUP NEEDED: `make install && make hooks && make selftest`.
 
 ## Skills (`.claude/skills/`)
-- `/next-ac [AC-0x]`: build the next acceptance criterion.
 - `/rule-change <text> [live]`: any change to `src/`, including the judge's live rule (`live` = no questions, one-line updates).
 - `/ai-log`: fill the human column and log AI mistakes.
 - `cc4-domain`: rules and traps; loads when you work on pricing, dispatch, merger or distance.

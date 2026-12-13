@@ -1,4 +1,4 @@
-// Project status for the SessionStart hook and the /status skill.
+// Project status for the SessionStart hook (also run by hand: node scripts/status.mjs).
 // Reads the last gate run (.gate/), spec/ac.yaml, git and .claude/state. Prints a short block and ONE next step.
 import { existsSync, readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
@@ -10,7 +10,7 @@ const sh = (c) => { try { return execSync(c, { encoding: "utf8", stdio: ["ignore
 const read = (f) => (existsSync(f) ? readFileSync(f, "utf8") : "");
 
 const spec = parse(read("spec/ac.yaml"));
-const gateLog = read(".gate/session-start.log") || read(".gate/vitest.log");
+const gateLog = read(".gate/last.log") || read(".gate/session-start.log"); // last.log: written by every `make gate`
 const report = existsSync(".gate/vitest.json") ? JSON.parse(read(".gate/vitest.json")) : null;
 
 // test ID -> passed?
@@ -30,7 +30,8 @@ const acState = (spec.acs ?? []).map((ac) => {
 const out = [];
 const staticSteps = ["lint", "typecheck", "literals", "protected", "ac-coverage"].map((s) => (gateLog.includes(`FAIL ${s}`) ? `${s} RED` : null)).filter(Boolean);
 out.push(`Gate: ${gateLog.includes("GATE: GREEN") ? "GREEN" : "RED"}${staticSteps.length ? ` (static: ${staticSteps.join(", ")})` : ""}`);
-out.push(`ACs: ${acState.map((a) => `${a.id} ${a.done ? "done" : `${a.pass}/${a.total}`}`).join(" | ")}`);
+const red = acState.filter((a) => !a.done && !a.perf);
+out.push(`ACs: ${red.length ? red.map((a) => `${a.id} ${a.pass}/${a.total}`).join(" | ") : `all ${acState.length} pass`}`);
 if (exIds.length) out.push(`Worked examples: ${exIds.filter((k) => result.get(k)).length}/${exIds.length} pass`);
 
 const current = read(".claude/state/current").trim();
@@ -47,14 +48,7 @@ if (staticSteps.length) next = "Static gate is red. Run `make gate`, fix the fai
 else if (current && humanNeeded) next = `Change ${current} stopped and needs the human. Show them .ai-runs/${current}/ (gate-last.txt, review.json) and ask how to proceed.`;
 else if (current) next = `Change ${current} is in progress. Continue it with the rule-change skill from the step its files show (.ai-runs/${current}/).`;
 else if (dirty) next = "There are uncommitted changes. Ask the user whether to keep them before starting new work.";
-else {
-  const order = spec.build_order ?? acState.map((a) => a.id);
-  const todoAc = order.map((id) => acState.find((a) => a.id === id)).find((a) => a && !a.done && !a.perf);
-  const perfAc = acState.find((a) => a.perf && !a.done);
-  if (todoAc) next = `Build ${todoAc.id} (${todoAc.title}) with /next-ac, after the user agrees.`;
-  else if (perfAc) next = `All functional ACs pass. Run \`make perf\` for ${perfAc.id}, then practise the live rule change: /rule-change <text> live on a throwaway branch.`;
-  else next = "Everything is green. Suggest practising the live rule change, or filling the ai-log human column with /ai-log.";
-}
+else next = "Ready. Rule change: /rule-change <text> (add `live` at the demo). Then /ai-log for the human column.";
 out.push(`NEXT STEP: ${next}`);
-out.push("Skills: /next-ac, /rule-change <text> [live], /ai-log. Rules: AGENTS.md, docs/rules.md.");
+out.push("Skills: /rule-change <text> [live], /ai-log. Rules: AGENTS.md, docs/rules.md.");
 console.log(out.join("\n"));
