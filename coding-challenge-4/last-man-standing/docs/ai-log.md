@@ -18,6 +18,8 @@ Evidence for "Working with AI" (brief 3.1): what we gave the assistant, what it 
 
 | Date | Change | Rule | Agent | Outcome | Human | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | rc-20261213-110945 | Lane is derived from the two addresses after every name goes through one normalise functio | claude | green in 4 round(s), review pass | TODO human: what you changed or checked | gate green (.ai-runs/rc-20261213-110945) |
+| 2026-12-13 | rc-20261213-110945 | Lane is derived from the two addresses after every name goes through one normalise functio | claude | review failed | TODO human: what you changed or checked | 8 issue(s) (.ai-runs/rc-20261213-110945) |
 
 ## Mistakes the AI made and how we caught them
 
