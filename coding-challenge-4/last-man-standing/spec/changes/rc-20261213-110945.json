@@ -1,0 +1,124 @@
+{
+  "id": "ac01-lane-and-name-normalising",
+  "rule": "Lane is derived from the two addresses after every name goes through one normalise function (NFC, trim and collapse spaces, ignore case, drop one leading prefix from Tỉnh, Thành phố, TP, Quận, Q, Huyện, H, Thị xã, TX, Phường, P, Xã, X, Thị trấn, TT, only when a dot, a space or both follow it). Different province gives SAME_REGION if the regions match, otherwise CROSS_REGION (truck). Same province gives LOCAL if the districts match, otherwise SAME_PROVINCE (motorbike). From the merger date, LOCAL means same province and same ward.",
+  "effective_from": "mapping.csv effective_from (merger date), for the ward-level LOCAL rule only. The rest of AC-01 applies to all dates.",
+  "effective_source": "data file key: effective_from in data/mapping.csv",
+  "examples": [
+    {
+      "in": {
+        "order_date": "<before merger>",
+        "from": {
+          "province": "P1",
+          "district": "Quận 1",
+          "ward": "W1"
+        },
+        "to": {
+          "province": "P1",
+          "district": "q 1",
+          "ward": "W2"
+        }
+      },
+      "out": {
+        "lane": "LOCAL"
+      },
+      "why": "Before the merger only the district is compared. 'Quận 1' and 'q 1' normalise to the same name, and the ward is ignored."
+    },
+    {
+      "in": {
+        "order_date": "<on or after merger>",
+        "from": {
+          "province": "P1",
+          "ward": "W1"
+        },
+        "to": {
+          "province": "P1",
+          "ward": "W2"
+        }
+      },
+      "out": {
+        "lane": "SAME_PROVINCE"
+      },
+      "why": "From the merger date the same province with different wards is not LOCAL. Before the merger the same two districts would be LOCAL."
+    },
+    {
+      "in": {
+        "order_date": "<on or after merger>",
+        "from": {
+          "province": "P1",
+          "ward": "Phường 3"
+        },
+        "to": {
+          "province": "tp. P1",
+          "ward": "P.3"
+        }
+      },
+      "out": {
+        "lane": "LOCAL"
+      },
+      "why": "Same province and same ward after normalising. Prefix 'Phường ' equals 'P.', and 'tp. ' is stripped from the province."
+    },
+    {
+      "in": {
+        "from": {
+          "province": "Hồ Chí Minh",
+          "district": "Quận 1"
+        },
+        "to": {
+          "province": "HCM",
+          "district": "Quận 1"
+        }
+      },
+      "out": {
+        "lane": "SAME_REGION or CROSS_REGION"
+      },
+      "why": "'HCM' is not equal to 'Hồ Chí Minh', so the provinces differ (and it is probably UNKNOWN_PROVINCE). The lane must not be SAME_PROVINCE or LOCAL."
+    },
+    {
+      "in": {
+        "from": {
+          "province": "P1",
+          "district": "Quận 1"
+        },
+        "to": {
+          "province": "P1",
+          "district": "Quận1x"
+        }
+      },
+      "out": {
+        "lane": "SAME_PROVINCE"
+      },
+      "why": "A prefix is dropped only when a dot or a space follows it. 'Quận1x' has neither after 'Quận' (and 'Q' is followed by 'uận1x'), so nothing is stripped and the districts differ."
+    },
+    {
+      "in": {
+        "normalise": [
+          "Quận 1",
+          "Q.1",
+          "Q. 1",
+          "q 1",
+          "  QUẬN   1 "
+        ]
+      },
+      "out": {
+        "normalised": "1 (all five give the same string)"
+      },
+      "why": "Unit-level pin of the equivalence from docs/rules.md. Also pin NFC (decomposed equals composed) and 'H' not stripped from 'Huế' or 'HCM'."
+    }
+  ],
+  "affected_acs": [
+    "AC-01"
+  ],
+  "new_ac": null,
+  "affected_modules": [
+    "src/engine.ts"
+  ],
+  "data_changes": "none. Regions and provinces come from the existing data files (province-to-region data) and the merger date from mapping.csv effective_from. Nothing is hard-coded. data/ is not present in the working tree at the moment, so check the actual file names and keys when spec-test and coder run.",
+  "open_questions": [
+    "src/ currently holds only main.ts, engine.ts and types.ts (a stub engine). I assumed the normalise function and the lane logic go into engine.ts, or into a new src module the coder chooses. It must be exported so tests/rc/ac01-lane-and-name-normalising.test.ts can unit-test it.",
+    "Assumed that only ONE leading prefix is dropped, longest match first (for example 'Thành phố' and 'Thị xã' before 'TP' or 'TX'), and that prefix matching is case-insensitive.",
+    "Assumed that a name equal to a bare prefix with nothing after it (for example 'Q.') is not stripped to an empty string.",
+    "Assumed that normalisation does not remove diacritics. Only NFC, trim, space collapsing, lowercasing and prefix dropping apply, so 'HCM' stays different from 'Hồ Chí Minh'.",
+    "Assumed that the merger date is compared as order date >= mapping.csv effective_from, matching AC-06.",
+    "The request lists EX-order-0001, 0002, 0003, 0005 and HO-names as tests that must pass. I assumed these only exercise lane and names, so full price, dispatch or mapping logic may still be needed for them to go green."
+  ]
+}

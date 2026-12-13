@@ -1,0 +1,58 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make gate)",
+      "Bash(make gate-static)",
+      "Bash(make test-visible)",
+      "Bash(make examples)",
+      "Bash(make perf)",
+      "Bash(make build)",
+      "Bash(make install)",
+      "Bash(make hooks)",
+      "Bash(make selftest)",
+      "Bash(make -s gate:*)",
+      "Bash(node scripts/status.mjs)",
+      "Bash(scripts/wf.sh:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./scripts/gate/**)",
+      "Read(./tests/holdout/**)",
+      "Read(./.gate/**)",
+      "Bash(npx vitest:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run test:*)",
+      "Bash(cat scripts/gate:*)",
+      "Bash(cat tests/holdout:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git reset:*)",
+      "Bash(git checkout:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh", "timeout": 120 }]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-paths.sh" }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-gate.sh", "timeout": 120 }]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-gate.sh", "timeout": 120 }]
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "_why": "Constants fixed by the brief itself (not by data): 1000 VND rounding/step, volume divisor 5, percent 100. Schema words are field names, not values.",
+  "maxFreeNumber": 10,
+  "numbers": [1000, 100],
+  "strings": ["motorbike", "truck", "petrol", "diesel", "LOCAL", "SAME_PROVINCE", "SAME_REGION", "CROSS_REGION"],
+  "dataKeysAreValues": ["capacity.json", "regions.json"]
+}

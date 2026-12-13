@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.gate/
+.ai-runs/
+.claude/state/
+.claude/settings.local.json
+.DS_Store

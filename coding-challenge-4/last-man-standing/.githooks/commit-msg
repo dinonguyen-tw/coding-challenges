@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# TDD evidence. "test(red): ..." commits may only touch tests/, spec/, docs/rules.md AND must contain a failing test.
+# Every other commit must pass the full gate.
+msg="$(head -1 "$1")"   # read first: git passes the path relative to the repo top, and the team folder may be a subfolder
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root" || exit 1
+if [[ "$msg" == test\(red\):* ]]; then
+  bad=0
+  while IFS= read -r f; do
+    [ -z "$f" ] && continue
+    out="$(scripts/gate/paths.sh spec-test "$f")" || { echo "$out"; bad=1; }
+  done < <(git diff --cached --name-only --relative -- .)
+  [ $bad = 0 ] || { echo "commit-msg: a red commit may only add tests/spec"; exit 1; }
+  make -s gate-static || { echo "commit-msg: red commit must still pass lint/typecheck/coverage"; exit 1; }
+  if make -s gate >/dev/null 2>&1; then echo "commit-msg: 'test(red)' but every test passes - write a failing test first"; exit 1; fi
+  echo "commit-msg: red commit accepted (tests fail as expected)"
+  exit 0
+fi
+make -s gate || { echo "commit-msg: gate is RED - commit refused (use 'test(red): ...' for a failing-test commit)"; exit 1; }
