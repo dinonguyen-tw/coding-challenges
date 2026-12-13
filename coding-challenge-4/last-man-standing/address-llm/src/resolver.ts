@@ -1,5 +1,6 @@
 // The address pipeline: rules first, then cache, then the LLM; every LLM answer is checked against the data again.
 import type { AddressBook } from "./book.js";
+import { LRUCache } from "lru-cache";
 import { type CacheStats, createCache } from "./cache.js";
 import { looksLike, topCandidates } from "./candidates.js";
 import { DISTRICT_PREFIXES, WARD_PREFIXES, bare, fold, foldTokens, numberedDistrict, numberedWard, squash } from "./fold.js";
@@ -88,8 +89,8 @@ function ground(name: unknown, known: string[], text: string, prefixes: string[]
 
 export interface Resolver {
   resolve(text: string): Promise<Resolution>;
-  /** Cache counters: L1 hits, SQLite reads (L1 misses) and writes. */
-  stats(): CacheStats;
+  /** Cache counters: LLM-answer L1 hits, SQLite reads and writes; resolvedHits = repeats the rules had read, served from the result L1. */
+  stats(): CacheStats & { resolvedHits: number };
   readonly llmCalls: number;
 }
 
@@ -103,32 +104,43 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
   const cache = createCache<LlmAnswer>(opts.cacheMax ?? 100_000, opts.cacheFile);
   const cacheKey = (text: string): string => `${llm?.model ?? ""}|${mode}|${fold(text)}`;
   let llmCalls = 0;
+  let resolvedHits = 0;
+  const results = new LRUCache<string, Resolution>({ max: opts.cacheMax ?? 100_000 });
+  const resultKey = (text: string): string => text.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
 
   const done = (text: string, place: Place, status: Resolution["status"], method: Resolution["method"], confidence: number, note?: string): Resolution =>
     ({ input: text, ...place, status, method, confidence, reason: null, ...(note ? { note } : {}) });
   const reject = (text: string, method: Resolution["method"], note: string): Resolution =>
     ({ input: text, province: text, district: null, ward: null, status: "rejected", method, confidence: 0, reason: "UNKNOWN_PROVINCE", note });
 
-  async function ask(text: string): Promise<{ answer: LlmAnswer | null; cached: boolean }> {
+  /** A failed call (Ollama down, timeout) is not cached: the next request for this text asks again. */
+  async function ask(text: string, ctx: { asked: boolean }): Promise<{ answer: LlmAnswer | null; cached: boolean }> {
+    ctx.asked = true;
     const key = cacheKey(text);
     const hit = cache.get(key);
     if (hit !== undefined) return { answer: hit, cached: true };
     llmCalls++;
+    let reply: string;
+    try {
+      reply = await llm!.complete(system, userPrompt(mode === "full" ? topCandidates(gz, text, opts.candidates ?? 24) : [], text), schema);
+    } catch {
+      return { answer: null, cached: false };
+    }
     let answer: LlmAnswer | null = null;
     try {
-      const raw = JSON.parse(await llm!.complete(system, userPrompt(mode === "full" ? topCandidates(gz, text, opts.candidates ?? 24) : [], text), schema)) as Partial<LlmAnswer>;
+      const raw = JSON.parse(reply) as Partial<LlmAnswer>;
       if (typeof raw.province === "string" && typeof raw.confidence === "number") {
         answer = { province: raw.province, district: raw.district ?? null, ward: raw.ward ?? null, confidence: raw.confidence };
       }
     } catch { answer = null; }
-    cache.set(key, answer);
+    cache.set(key, answer); // a reply we cannot use is still an answer: the same text would get it again
     return { answer, cached: false };
   }
 
   /** enum / pure: the model's answer as it is; only the province is matched to the data (diacritics ignored). */
-  async function ablation(text: string): Promise<Resolution> {
+  async function ablation(text: string, ctx: { asked: boolean }): Promise<Resolution> {
     if (!llm) return reject(text, "none", "LLM off");
-    const { answer, cached } = await ask(text);
+    const { answer, cached } = await ask(text, ctx);
     const method = cached ? "cache" : "llm";
     if (!answer) return reject(text, method, "LLM gave no usable JSON");
     const province = gz.provinces.find((p) => squash(p) === squash(answer.province));
@@ -140,9 +152,22 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
 
   return {
     get llmCalls() { return llmCalls; },
-    stats: () => cache.stats(),
+    stats: () => ({ ...cache.stats(), resolvedHits }),
     async resolve(text: string): Promise<Resolution> {
-      if (mode !== "full") return ablation(text);
+      // Hot path: results the rules gave without the LLM, by exact text (case and spaces aside; diacritics kept, so output never depends on
+      // which spelling arrived first). Rules results are cheap but not free; at 10M requests/min they add up.
+      const key = resultKey(text);
+      const hit = results.get(key);
+      if (hit) { resolvedHits++; return { ...hit, input: text }; }
+      const ctx = { asked: false };
+      const r = await resolveUncached(text, ctx);
+      if (!ctx.asked) results.set(key, r); // anything that went to the LLM lives in the LLM cache (L1 + SQLite)
+      return r;
+    },
+  };
+
+  async function resolveUncached(text: string, ctx: { asked: boolean }): Promise<Resolution> {
+      if (mode !== "full") return ablation(text, ctx);
       const rules = parseRules(gz, text);
       if (rules.kind === "exact") return done(text, rules.place, "resolved", "rules", 1);
       if (!llm) {
@@ -150,7 +175,7 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
           ? done(text, rules.place, "partial", "rules", 1, "LLM off: district/ward unclear")
           : reject(text, "none", "no province found and LLM off");
       }
-      const { answer, cached } = await ask(text);
+      const { answer, cached } = await ask(text, ctx);
       const method = cached ? "cache" : "llm";
       const fallback = (why: string): Resolution =>
         rules.kind === "partial" ? done(text, rules.place, "partial", "rules", 1, why) : reject(text, method, why);
@@ -167,6 +192,5 @@ export function createResolver(book: AddressBook, opts: ResolverOptions = {}): R
         ward: ground(answer.ward, knownWards, text, WARD_PREFIXES, numberedWard) ?? (rules.kind === "partial" ? rules.place.ward : null),
       };
       return done(text, place, "resolved", method, answer.confidence);
-    },
-  };
+  }
 }
