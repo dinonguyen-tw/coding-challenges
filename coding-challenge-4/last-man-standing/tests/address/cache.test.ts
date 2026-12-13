@@ -75,3 +75,38 @@ describe("L2: SQLite on disk", () => {
     expect(stats(r).l2Reads).toBe(1);
   });
 });
+
+describe("what is cached", () => {
+  it("does not cache a failed call (Ollama down, timeout): the next request asks again", async () => {
+    let calls = 0;
+    const flaky: LlmClient = {
+      model: "flaky",
+      async complete() {
+        calls++;
+        if (calls === 1) throw new Error("timeout");
+        return JSON.stringify({ province, district: null, ward: null, confidence: 0.9 });
+      },
+    };
+    const r = createResolver(data, { llm: flaky });
+    expect((await r.resolve(text(0))).status).toBe("rejected");
+    expect(await r.resolve(text(0))).toMatchObject({ status: "resolved", method: "llm", province });
+    expect(calls).toBe(2);
+  });
+
+  it("does cache an answer the model gave but we could not use, so the same junk costs one call", async () => {
+    let calls = 0;
+    const junk: LlmClient = { model: "junk", async complete() { calls++; return "not json"; } };
+    const r = createResolver(data, { llm: junk });
+    await r.resolve(text(0));
+    await r.resolve(text(0));
+    expect(calls).toBe(1);
+  });
+
+  it("hot path: a repeated address (any case or spacing) is answered from L1 without parsing it again", async () => {
+    const r = createResolver(data);
+    const first = await r.resolve(`phường x, ${province}`);
+    const again = await r.resolve(`  PHƯỜNG   X,  ${province.toUpperCase()} `);
+    expect(r.stats()).toMatchObject({ resolvedHits: 1 });
+    expect(again).toEqual({ ...first, input: `  PHƯỜNG   X,  ${province.toUpperCase()} ` });
+  });
+});
