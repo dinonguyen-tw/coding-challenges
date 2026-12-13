@@ -1,13 +1,16 @@
+import { existsSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { createEngine } from "./engine.js";
 import { loadAddressFixer, recheckOrder } from "./recheck.js";
 import type { Order } from "./types.js";
 
-// Reads one JSON order per line from stdin, writes one quote per line. Data dir = argv[2] or ./data.
+// Reads one JSON order per line from stdin, writes one quote per line.
+// Data dir = first argument, else ./data, else ../data (the challenge folder, when run from the team folder).
 // --recheck (or CC4_ADDRESS_RECHECK=1): an order about to be rejected for its address is read again by address-llm/.
-const dataDir = process.argv[2] ?? "data";
+const args = process.argv.slice(2);
+const dataDir = args.find((a) => !a.startsWith("--")) ?? (existsSync("data") ? "data" : "../data");
 const engine = createEngine(dataDir);
-const recheck = process.argv.includes("--recheck") || process.env.CC4_ADDRESS_RECHECK === "1";
+const recheck = args.includes("--recheck") || process.env.CC4_ADDRESS_RECHECK === "1";
 const lines = (): ReturnType<typeof createInterface> => createInterface({ input: process.stdin, crlfDelay: Infinity });
 let buf: string[] = [];
 const flush = (): void => { if (buf.length) { process.stdout.write(buf.join("\n") + "\n"); buf = []; } };
