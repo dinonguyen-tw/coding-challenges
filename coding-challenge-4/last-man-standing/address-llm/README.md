@@ -10,7 +10,11 @@
 1. **Rules** (`rules.ts`): fold diacritics and case, read unit prefixes (`p.`, `F12`, `q1`, `huyện`), match names from
    `provinces.json` and `mapping.csv` (plus unique initials like `hcm`, built from the data). A mapping row, a new ward,
    or a district and ward both marked by prefixes = done, no LLM.
-2. **Cache**: LLM answers keyed by model + folded text (`.address-cache.json`).
+2. **Cache** (`cache.ts`), keyed by model + mode + folded text. L1: `lru-cache` in the process, bounded by `cacheMax`
+   (default 100k); the hot path reads only this. L2: SQLite (`node:sqlite`, no native build), `.address-cache.db`:
+   preloaded into L1 at start (newest first), written through on each new LLM answer, read only on an L1 miss after
+   L1 has spilled (so a brand-new key never touches disk). Restart = same answers, no new LLM calls. Node without
+   `node:sqlite` = L1 only. Several instances would share L2 through Redis instead of a file.
 3. **LLM** (`llm.ts`, Ollama `/api/chat`): temperature 0, fixed seed, `keep_alive`, JSON schema in `format` with
    `province` as an enum of the data's provinces + `UNKNOWN`. The prompt lists the 24 known places that look most like
    the text (trigram match); the worked example is built from the data too (R1).

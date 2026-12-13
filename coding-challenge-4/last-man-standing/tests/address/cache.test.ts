@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadBook } from "../../address-llm/src/book.js";
 import type { LlmClient } from "../../address-llm/src/llm.js";
-import { createResolver, type ResolverOptions } from "../../address-llm/src/resolver.js";
+import { createResolver, type Resolver, type ResolverOptions } from "../../address-llm/src/resolver.js";
 import { DATA_DIR } from "../helpers.js";
 
 const data = loadBook(DATA_DIR);
@@ -24,8 +24,7 @@ function countingLlm(): LlmClient & { calls: string[] } {
   };
 }
 
-/** Options the resolver may not know yet are passed through a variable (no excess-property check). */
-const resolverWith = (opts: ResolverOptions & Record<string, unknown>) => createResolver(data, opts);
+const resolverWith = (opts: ResolverOptions): Resolver => createResolver(data, opts);
 
 describe("L1: in-process LRU", () => {
   it("keeps at most `cacheMax` entries and evicts the least recently used", async () => {
@@ -45,8 +44,7 @@ describe("L1: in-process LRU", () => {
 
 describe("L2: SQLite on disk", () => {
   const dbFile = (): string => join(mkdtempSync(join(tmpdir(), "addr-cache-")), "cache.db");
-  type Stats = { l1Hits: number; l2Reads: number; l2Writes: number };
-  const stats = (r: unknown): Stats => (r as { stats(): Stats }).stats();
+  const stats = (r: Resolver) => r.stats();
 
   it("writes each new LLM answer through to an SQLite file", async () => {
     const file = dbFile();
