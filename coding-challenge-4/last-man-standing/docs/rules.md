@@ -8,7 +8,8 @@ data folder at run time. Plain numbers are fixed by the brief.
 - From the merger date: LOCAL = same province and same **ward** (2.4.2).
 - One function normalises every name: NFC → trim and collapse spaces → ignore case → drop one leading prefix
   (Tỉnh, Thành phố, TP, Quận, Q, Huyện, H, Thị xã, TX, Phường, P, Xã, X, Thị trấn, TT) only when a dot, a space or both follow it.
-  "Quận 1" = "Q.1" = "Q. 1" = "q 1". "HCM" ≠ Hồ Chí Minh.
+  "Quận 1" = "Q.1" = "Q. 1" = "q 1". "HCM" ≠ Hồ Chí Minh. Only one prefix is dropped; a name is never stripped to empty; no diacritic removal.
+- Effective date of the ward-level LOCAL rule: `effective_from` in mapping.csv, order date >= it. Everything else in AC-01 applies on all dates.
 
 ## AC-02 Chargeable weight and base fee (2.2.2)
 - volume_g = ceil(L × W × H / 5). chargeable = max(weight_g, volume_g); no dimensions → weight_g.

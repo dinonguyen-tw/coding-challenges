@@ -8,7 +8,7 @@ acs:
   - id: AC-01
     title: Lane from the two addresses; one name-normalising function
     brief: "2.2 step 1"
-    tests: [EX-order-0001, EX-order-0002, EX-order-0003, EX-order-0005, HO-names]
+    tests: [EX-order-0001, EX-order-0002, EX-order-0003, EX-order-0005, HO-names, RC-rc-20261213-110945-1, RC-rc-20261213-110945-2, RC-rc-20261213-110945-3, RC-rc-20261213-110945-4, RC-rc-20261213-110945-5, RC-rc-20261213-110945-6, RC-rc-20261213-110945-7, RC-rc-20261213-110945-8, RC-rc-20261213-110945-9, RC-rc-20261213-110945-10, RC-rc-20261213-110945-11]
   - id: AC-02
     title: Chargeable weight (actual vs volume) and base fee by blocks
     brief: "2.2 step 2"
