@@ -1,17 +1,14 @@
 // Step 2: driving distances between the 63 capitals (OSRM, OpenStreetMap data), reduced to roads inside Vietnam.
 // Usage: node tools/roads/build.mjs   -> writes tools/roads/roads.json (about one request per road)
 import { readFileSync, writeFileSync } from "node:fs";
+import { getJson } from "./http.mjs";
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const provinces = Object.keys(read("capitals.json"));
 const coords = read("coordinates.json");
 
 const points = provinces.map((p) => `${coords[p].lon},${coords[p].lat}`).join(";");
-const res = await fetch(`https://router.project-osrm.org/table/v1/driving/${points}?annotations=distance`, {
-  headers: { "User-Agent": "roads-builder/1.0" }, signal: AbortSignal.timeout(60_000),
-});
-if (!res.ok) throw new Error(`OSRM: HTTP ${res.status}`);
-const metres = (await res.json()).distances;
+const metres = (await getJson(`https://router.project-osrm.org/table/v1/driving/${points}?annotations=distance`)).distances;
 const n = provinces.length;
 const km = provinces.map((_, i) => provinces.map((_, j) => {
   if (metres[i][j] === null || metres[j][i] === null) throw new Error(`no route: ${provinces[i]} - ${provinces[j]}`);
@@ -19,23 +16,6 @@ const km = provinces.map((_, i) => provinces.map((_, j) => {
 }));
 
 // OSRM may cross into Laos or Cambodia, so a road is kept only when its whole route stays in Vietnam.
-const agent = { headers: { "User-Agent": "roads-builder/1.0" } };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function getJson(url) {
-  for (let attempt = 1; ; attempt++) {
-    await sleep(1_100);
-    try {
-      const r = await fetch(url, { ...agent, signal: AbortSignal.timeout(30_000) });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return await r.json();
-    } catch (e) {
-      console.log(`  ${e.message} (attempt ${attempt})`);
-      if (attempt === 4) throw e;
-      await sleep(5_000 * attempt);
-    }
-  }
-}
-
 const found = await getJson("https://nominatim.openstreetmap.org/search?country=Vietnam&format=jsonv2&limit=1&polygon_geojson=1&polygon_threshold=0.002");
 const border = found[0].geojson;
 const rings = border.type === "MultiPolygon" ? border.coordinates.map((c) => c[0]) : [border.coordinates[0]];

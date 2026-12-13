@@ -1,27 +1,16 @@
 // Step 1: coordinates of the 63 old provincial capitals from OpenStreetMap (Nominatim, 1 request per second).
 // Usage: node tools/roads/geocode.mjs   -> writes tools/roads/coordinates.json
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { getJson } from "./http.mjs";
 
 const capitals = JSON.parse(readFileSync(new URL("capitals.json", import.meta.url), "utf8"));
 const file = new URL("coordinates.json", import.meta.url);
 // Kept after every province, so a rerun only asks for what is still missing.
 const out = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const search = async (q) => {
+const search = (q) => {
   const url = new URL("https://nominatim.openstreetmap.org/search");
   url.search = new URLSearchParams({ q, format: "jsonv2", limit: "10", countrycodes: "vn", "accept-language": "vi" });
-  for (let attempt = 1; ; attempt++) {
-    await sleep(1_100);
-    try {
-      const res = await fetch(url, { headers: { "User-Agent": "roads-builder/1.0" }, signal: AbortSignal.timeout(10_000) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    } catch (e) {
-      console.log(`  ${q}: ${e.message} (attempt ${attempt})`);
-      if (attempt === 3) throw e;
-      await sleep(5_000);
-    }
-  }
+  return getJson(url);
 };
 
 // The town itself, not the (merged) province that may carry the same name. Former cities are "historic" in OSM.
