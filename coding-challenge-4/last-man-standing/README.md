@@ -63,6 +63,12 @@ A failed check at any step ends in a rejected quote with its reason.
 | `src/dates.ts` | dates as integers, "is this rule active", "latest board on or before" |
 | `src/main.ts` | streaming input and output |
 
+## Own road map (bonus)
+
+[`tools/roads/`](tools/roads/) builds a `roads.json` that joins all 63 provinces from OpenStreetMap data, with
+driving distances from OSRM and only roads that stay in Vietnam. The engine itself is unchanged; its README says
+where every value comes from and how to run with this map.
+
 ## Merger date: what we do and why
 
 The merger date is read from `effective_from` in `mapping.csv`. The date on the order picks the rule set; nothing reads the clock.

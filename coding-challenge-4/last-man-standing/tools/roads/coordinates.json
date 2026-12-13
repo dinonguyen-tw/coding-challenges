@@ -1,0 +1,380 @@
+{
+  "Hà Nội": {
+    "capital": "Hà Nội",
+    "lat": 21.0283334,
+    "lon": 105.854041,
+    "match": "boundary/administrative: Hà Nội, Việt Nam"
+  },
+  "Hà Giang": {
+    "capital": "Hà Giang",
+    "lat": 22.8168007,
+    "lon": 104.9504515,
+    "match": "boundary/historic: Thành phố Hà Giang, Tỉnh Tuyên Quang, 20152, Việt Nam"
+  },
+  "Cao Bằng": {
+    "capital": "Cao Bằng",
+    "lat": 22.650998,
+    "lon": 106.2590678,
+    "match": "boundary/historic: Thành phố Cao Bằng, Cao Bằng, Tỉnh Cao Bằng, Việt Nam"
+  },
+  "Bắc Kạn": {
+    "capital": "Bắc Kạn",
+    "lat": 22.137266,
+    "lon": 105.8410099,
+    "match": "boundary/historic: Thành phố Bắc Kạn, Tỉnh Thái Nguyên, Việt Nam"
+  },
+  "Tuyên Quang": {
+    "capital": "Tuyên Quang",
+    "lat": 21.7746611,
+    "lon": 105.2357063,
+    "match": "boundary/historic: Thành phố Tuyên Quang, Tỉnh Tuyên Quang, Việt Nam"
+  },
+  "Lào Cai": {
+    "capital": "Lào Cai",
+    "lat": 22.418802,
+    "lon": 103.9990618,
+    "match": "boundary/historic: Thành phố Lào Cai, Xã Hợp Thành, Tỉnh Lào Cai, Việt Nam"
+  },
+  "Điện Biên": {
+    "capital": "Điện Biên Phủ",
+    "lat": 21.4904376,
+    "lon": 103.1046352,
+    "match": "boundary/historic: Thành phố Điện Biên Phủ, Xã Mường Phăng, Tỉnh Điện Biên, Việt Nam"
+  },
+  "Lai Châu": {
+    "capital": "Lai Châu",
+    "lat": 22.4061543,
+    "lon": 103.4357574,
+    "match": "boundary/historic: Thành phố Lai Châu, Sùng Chô, Phường Đoàn Kết, Tỉnh Lai Châu, Việt Nam"
+  },
+  "Sơn La": {
+    "capital": "Sơn La",
+    "lat": 21.3428865,
+    "lon": 103.9228175,
+    "match": "boundary/historic: Thành phố Sơn La, Xã Mường Bú, Tỉnh Sơn La, Việt Nam"
+  },
+  "Yên Bái": {
+    "capital": "Yên Bái",
+    "lat": 21.721899,
+    "lon": 104.8935896,
+    "match": "boundary/historic: Thành phố Yên Bái, Phường Yên Bái, Xã Yên Bình, Tỉnh Lào Cai, Việt Nam"
+  },
+  "Hòa Bình": {
+    "capital": "Hòa Bình",
+    "lat": 20.884047,
+    "lon": 105.3694992,
+    "match": "boundary/historic: Thành phố Hòa Bình, Xã Thịnh Minh, Tỉnh Phú Thọ, 36107, Việt Nam"
+  },
+  "Thái Nguyên": {
+    "capital": "Thái Nguyên",
+    "lat": 21.5874871,
+    "lon": 105.8015959,
+    "match": "boundary/historic: Thành phố Thái Nguyên, Tỉnh Thái Nguyên, Việt Nam"
+  },
+  "Lạng Sơn": {
+    "capital": "Lạng Sơn",
+    "lat": 21.855262,
+    "lon": 106.7432662,
+    "match": "boundary/historic: Thành phố Lạng Sơn, Thụy Hùng, Văn Lãng, Tỉnh Lạng Sơn, Việt Nam"
+  },
+  "Quảng Ninh": {
+    "capital": "Hạ Long",
+    "lat": 20.9454443,
+    "lon": 107.1073079,
+    "match": "boundary/administrative: Phường Hạ Long, Thành phố Quảng Ninh, Việt Nam"
+  },
+  "Bắc Giang": {
+    "capital": "Bắc Giang",
+    "lat": 21.2215587,
+    "lon": 106.2395228,
+    "match": "boundary/historic: Bắc Giang, 26000, Việt Nam"
+  },
+  "Phú Thọ": {
+    "capital": "Việt Trì",
+    "lat": 21.3323873,
+    "lon": 105.366022,
+    "match": "boundary/historic: Thành phố Việt Trì, Phường Vân Phú, Tỉnh Phú Thọ, 35100, Việt Nam"
+  },
+  "Vĩnh Phúc": {
+    "capital": "Vĩnh Yên",
+    "lat": 21.3064256,
+    "lon": 105.5985972,
+    "match": "boundary/historic: Thành phố Vĩnh Yên, Yên Lạc, Xã Yên Lạc, Tỉnh Phú Thọ, Việt Nam"
+  },
+  "Hải Dương": {
+    "capital": "Hải Dương",
+    "lat": 20.9330747,
+    "lon": 106.330626,
+    "match": "boundary/historic: Thành phố Hải Dương, Thành phố Hải Phòng, Việt Nam"
+  },
+  "Hải Phòng": {
+    "capital": "Hải Phòng",
+    "lat": 20.8830967,
+    "lon": 106.6790381,
+    "match": "boundary/administrative: Thành phố Hải Phòng, Việt Nam"
+  },
+  "Hưng Yên": {
+    "capital": "Hưng Yên",
+    "lat": 20.6589314,
+    "lon": 106.0619857,
+    "match": "boundary/historic: Thành phố Hưng Yên, Hoàng Hanh, Việt Nam"
+  },
+  "Thái Bình": {
+    "capital": "Thái Bình",
+    "lat": 20.4528848,
+    "lon": 106.340023,
+    "match": "boundary/historic: Thành phố Thái Bình, Xã Thư Vũ, 06938, Việt Nam"
+  },
+  "Hà Nam": {
+    "capital": "Phủ Lý",
+    "lat": 20.5445676,
+    "lon": 105.9339242,
+    "match": "boundary/historic: Thành phố Phủ Lý, Phường Phủ Lý, Tỉnh Ninh Bình, Việt Nam"
+  },
+  "Nam Định": {
+    "capital": "Nam Định",
+    "lat": 20.4377742,
+    "lon": 106.1475588,
+    "match": "boundary/historic: Thành phố Nam Định, Tỉnh Ninh Bình, 42000, Việt Nam"
+  },
+  "Ninh Bình": {
+    "capital": "Ninh Bình",
+    "lat": 20.2572484,
+    "lon": 105.9718894,
+    "match": "boundary/administrative: Phường Hoa Lư, Tỉnh Ninh Bình, Việt Nam"
+  },
+  "Thanh Hóa": {
+    "capital": "Thanh Hóa",
+    "lat": 19.8053115,
+    "lon": 105.752611,
+    "match": "boundary/historic: Thành phố Thanh Hóa, Tỉnh Thanh Hóa, 45000, Việt Nam"
+  },
+  "Nghệ An": {
+    "capital": "Vinh",
+    "lat": 18.7358406,
+    "lon": 105.6906101,
+    "match": "boundary/historic: Thành phố Vinh, Tỉnh Nghệ An, 43212, Việt Nam"
+  },
+  "Hà Tĩnh": {
+    "capital": "Hà Tĩnh",
+    "lat": 18.3728753,
+    "lon": 105.9358416,
+    "match": "boundary/historic: Thành phố Hà Tĩnh, Tỉnh Hà Tĩnh, 45100, Việt Nam"
+  },
+  "Quảng Bình": {
+    "capital": "Đồng Hới",
+    "lat": 17.4494659,
+    "lon": 106.5911748,
+    "match": "boundary/historic: Thành phố Đồng Hới, Phường Đồng Hới, Tỉnh Quảng Trị, Việt Nam"
+  },
+  "Quảng Trị": {
+    "capital": "Đông Hà",
+    "lat": 16.802493,
+    "lon": 107.0953385,
+    "match": "boundary/historic: Thành phố Đông Hà, Phường Đông Hà, Tỉnh Quảng Trị, Việt Nam"
+  },
+  "Huế": {
+    "capital": "Huế",
+    "lat": 16.4639321,
+    "lon": 107.5863388,
+    "match": "place/city: Huế, Thành phố Huế, 54000, Việt Nam"
+  },
+  "Đà Nẵng": {
+    "capital": "Đà Nẵng",
+    "lat": 16.068501,
+    "lon": 108.2240242,
+    "match": "boundary/administrative: Thành phố Đà Nẵng, Việt Nam"
+  },
+  "Quảng Nam": {
+    "capital": "Tam Kỳ",
+    "lat": 15.575552,
+    "lon": 108.4994286,
+    "match": "boundary/historic: Thành phố Tam Kỳ, Thành phố Đà Nẵng, Việt Nam"
+  },
+  "Quảng Ngãi": {
+    "capital": "Quảng Ngãi",
+    "lat": 15.1647997,
+    "lon": 108.8354927,
+    "match": "boundary/historic: Thành phố Quảng Ngãi, Xã Tịnh Khê, Tỉnh Quảng Ngãi, Việt Nam"
+  },
+  "Bình Định": {
+    "capital": "Quy Nhơn",
+    "lat": 13.7549672,
+    "lon": 109.1767596,
+    "match": "boundary/historic: Thành phố Quy Nhơn, Xã Nhơn Châu, Tỉnh Gia Lai, Việt Nam"
+  },
+  "Phú Yên": {
+    "capital": "Tuy Hòa",
+    "lat": 13.095037,
+    "lon": 109.2991634,
+    "match": "boundary/historic: Thành phố Tuy Hòa, Xuân Hòa, Tỉnh Đắk Lắk, Việt Nam"
+  },
+  "Khánh Hòa": {
+    "capital": "Nha Trang",
+    "lat": 12.2084991,
+    "lon": 109.2871204,
+    "match": "boundary/historic: Thành phố Nha Trang, Khánh Hòa, Việt Nam"
+  },
+  "Ninh Thuận": {
+    "capital": "Phan Rang",
+    "lat": 11.5769829,
+    "lon": 108.9865391,
+    "match": "place/city: Phan Rang – Tháp Chàm, Khánh Hòa, Việt Nam"
+  },
+  "Bình Thuận": {
+    "capital": "Phan Thiết",
+    "lat": 10.9028645,
+    "lon": 108.0632846,
+    "match": "boundary/historic: Thành phố Phan Thiết, Xã Tuyên Quang, Tỉnh Lâm Đồng, 77120, Việt Nam"
+  },
+  "Kon Tum": {
+    "capital": "Kon Tum",
+    "lat": 14.342453,
+    "lon": 107.9816743,
+    "match": "boundary/historic: Thành phố Kon Tum, Xã Ia Chim, Tỉnh Quảng Ngãi, Việt Nam"
+  },
+  "Gia Lai": {
+    "capital": "Pleiku",
+    "lat": 13.9602456,
+    "lon": 108.015887,
+    "match": "boundary/historic: Thành phố Pleiku, Xã Gào, Tỉnh Gia Lai, 61111, Việt Nam"
+  },
+  "Đắk Lắk": {
+    "capital": "Buôn Ma Thuột",
+    "lat": 12.6612624,
+    "lon": 108.0310213,
+    "match": "boundary/historic: Thành phố Buôn Ma Thuột, Xã Hòa Phú, Tỉnh Đắk Lắk, Việt Nam"
+  },
+  "Đắk Nông": {
+    "capital": "Gia Nghĩa",
+    "lat": 12.0128314,
+    "lon": 107.6684959,
+    "match": "boundary/historic: Thành phố Gia Nghĩa, Phường Bắc Gia Nghĩa, Tỉnh Lâm Đồng, Việt Nam"
+  },
+  "Lâm Đồng": {
+    "capital": "Đà Lạt",
+    "lat": 11.9082632,
+    "lon": 108.4572089,
+    "match": "boundary/historic: Thành phố Đà Lạt, Phường Xuân Trường - Đà Lạt, Tỉnh Lâm Đồng, Việt Nam"
+  },
+  "Bình Phước": {
+    "capital": "Đồng Xoài",
+    "lat": 11.5374755,
+    "lon": 106.9021712,
+    "match": "place/city: Đồng Xoài, Thành phố Đồng Nai, 67112, Việt Nam"
+  },
+  "Tây Ninh": {
+    "capital": "Tây Ninh",
+    "lat": 11.3656049,
+    "lon": 106.1296188,
+    "match": "boundary/historic: Thành phố Tây Ninh, Phường Bình Minh, Tỉnh Tây Ninh, Việt Nam"
+  },
+  "Bình Dương": {
+    "capital": "Thủ Dầu Một",
+    "lat": 11.024199,
+    "lon": 106.6506069,
+    "match": "boundary/historic: Thành phố Thủ Dầu Một, Thành phố Hồ Chí Minh, Việt Nam"
+  },
+  "Đồng Nai": {
+    "capital": "Biên Hòa",
+    "lat": 10.9142127,
+    "lon": 106.8916043,
+    "match": "boundary/historic: Thành phố Biên Hòa, Phường Biên Hòa, Thành phố Đồng Nai, 76136, Việt Nam"
+  },
+  "Bà Rịa - Vũng Tàu": {
+    "capital": "Bà Rịa",
+    "lat": 10.5085274,
+    "lon": 107.1804723,
+    "match": "boundary/historic: Thành phố Bà Rịa, Thành phố Hồ Chí Minh, Việt Nam"
+  },
+  "Hồ Chí Minh": {
+    "capital": "Thành phố Hồ Chí Minh",
+    "lat": 10.7737261,
+    "lon": 106.7166008,
+    "match": "boundary/administrative: Thành phố Hồ Chí Minh, Việt Nam"
+  },
+  "Long An": {
+    "capital": "Tân An",
+    "lat": 10.5260739,
+    "lon": 106.3990103,
+    "match": "boundary/historic: Thành phố Tân An, Tân An, Phường Long An, Tỉnh Tây Ninh, Việt Nam"
+  },
+  "Tiền Giang": {
+    "capital": "Mỹ Tho",
+    "lat": 10.3627685,
+    "lon": 106.3590864,
+    "match": "boundary/historic: Thành phố Mỹ Tho, Phường Đạo Thạnh, Tỉnh Đồng Tháp, Việt Nam"
+  },
+  "Bến Tre": {
+    "capital": "Bến Tre",
+    "lat": 10.2373288,
+    "lon": 106.381315,
+    "match": "boundary/historic: Thành phố Bến Tre, Bến Tre, Phường An Hội, Tỉnh Vĩnh Long, Việt Nam"
+  },
+  "Trà Vinh": {
+    "capital": "Trà Vinh",
+    "lat": 9.9516235,
+    "lon": 106.3322332,
+    "match": "boundary/historic: Thành phố Trà Vinh, Trà Vinh, Phường Trà Vinh, Tỉnh Vĩnh Long, Việt Nam"
+  },
+  "Vĩnh Long": {
+    "capital": "Vĩnh Long",
+    "lat": 10.2526939,
+    "lon": 105.9410019,
+    "match": "boundary/historic: Thành phố Vĩnh Long, Phường Tân Hạnh, Tỉnh Vĩnh Long, Việt Nam"
+  },
+  "Đồng Tháp": {
+    "capital": "Cao Lãnh",
+    "lat": 10.4601787,
+    "lon": 105.6122905,
+    "match": "boundary/historic: Thành phố Cao Lãnh, Phường Mỹ Ngãi, Tỉnh Đồng Tháp, Việt Nam"
+  },
+  "An Giang": {
+    "capital": "Long Xuyên",
+    "lat": 10.3719625,
+    "lon": 105.4149066,
+    "match": "boundary/historic: Thành phố Long Xuyên, Xã Mỹ Hòa Hưng, Tỉnh An Giang, 90111, Việt Nam"
+  },
+  "Kiên Giang": {
+    "capital": "Rạch Giá",
+    "lat": 10.0271632,
+    "lon": 105.0904813,
+    "match": "boundary/historic: Thành phố Rạch Giá, Rạch Giá, Tỉnh An Giang, Việt Nam"
+  },
+  "Cần Thơ": {
+    "capital": "Cần Thơ",
+    "lat": 10.0362046,
+    "lon": 105.7872656,
+    "match": "boundary/administrative: Thành phố Cần Thơ, Việt Nam"
+  },
+  "Hậu Giang": {
+    "capital": "Vị Thanh",
+    "lat": 9.7529099,
+    "lon": 105.449255,
+    "match": "boundary/historic: Thành phố Vị Thanh, Thành phố Cần Thơ, Việt Nam"
+  },
+  "Sóc Trăng": {
+    "capital": "Sóc Trăng",
+    "lat": 9.6100405,
+    "lon": 105.9842662,
+    "match": "boundary/historic: Thành phố Sóc Trăng, Thành phố Cần Thơ, 96113, Việt Nam"
+  },
+  "Bạc Liêu": {
+    "capital": "Bạc Liêu",
+    "lat": 9.2855006,
+    "lon": 105.723904,
+    "match": "place/city: Bạc Liêu, Phường Bạc Liêu, Tỉnh Cà Mau, 97000, Việt Nam"
+  },
+  "Cà Mau": {
+    "capital": "Cà Mau",
+    "lat": 9.1762003,
+    "lon": 105.1508415,
+    "match": "place/city: Cà Mau, Phường Tân Thành, Tỉnh Cà Mau, 98100, Việt Nam"
+  },
+  "Bắc Ninh": {
+    "capital": "phường Kinh Bắc, Bắc Ninh",
+    "lat": 21.1861192,
+    "lon": 106.0763521,
+    "match": "boundary/administrative: Phường Kinh Bắc, Kinh Bắc, Thành phố Bắc Ninh, Việt Nam"
+  }
+}
