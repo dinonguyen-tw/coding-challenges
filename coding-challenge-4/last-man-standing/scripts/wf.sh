@@ -26,6 +26,21 @@ set_role() { echo "$1" > "$state/role"; }
 rule() { node -e 'try{process.stdout.write(require(process.argv[1]).rule.replace(/\|/g,"/").slice(0,90))}catch{process.stdout.write("?")}' "$PWD/$(run_dir)/request.json"; }
 summary() { grep -E '^(FAIL|  FAIL|  R[0-9]|  tests:)' | head -20; }
 log_row() { node scripts/append-row.mjs docs/ai-log.md 7 "$(date -u +%Y-%m-%d)" "$(current)" "$(rule)" "${AGENT_NAME:-claude}" "$1" "TODO human: what you changed or checked" "$2 (.ai-runs/$(current))"; }
+# Mid-change rows (review failed) wait in .ai-runs/<id>/ so docs/ai-log.md never changes during coder rounds
+# (the protected-paths check would blame the coder). record and fail move them into docs/ai-log.md.
+pend_row() {
+  local f; f="$(run_dir)/ai-log-rows.md"
+  [ -f "$f" ] || printf '| Date | Change | Rule | Agent | Outcome | Human | Evidence |\n| --- | --- | --- | --- | --- | --- | --- |\n' > "$f"
+  node scripts/append-row.mjs "$f" 7 "$(date -u +%Y-%m-%d)" "$(current)" "$(rule)" "${AGENT_NAME:-claude}" "$1" "TODO human: what you changed or checked" "$2 (.ai-runs/$(current))"
+}
+flush_rows() {
+  local f; f="$(run_dir)/ai-log-rows.md"; [ -f "$f" ] || return 0
+  node -e 'const fs=require("fs"),[p,d]=process.argv.slice(1),sep="|"+" --- |".repeat(7);
+    const rows=(t)=>{const l=t.split("\n"),i=l.findIndex((x)=>x.trim()===sep);return {l,i};};
+    const P=rows(fs.readFileSync(p,"utf8")),D=rows(fs.readFileSync(d,"utf8"));
+    if(D.i<0){console.error("no 7-column table in "+d);process.exit(1);}
+    D.l.splice(D.i+1,0,...P.l.slice(P.i+1).filter((x)=>x.trim()));fs.writeFileSync(d,D.l.join("\n"));' "$f" docs/ai-log.md && rm -f "$f"
+}
 has_load() { [ -e "${LOAD_DIR:-../load}/orders-1m.jsonl.gz" ] || [ -e "${LOAD_DIR:-../load}/orders-1m.jsonl" ]; }
 
 case "$cmd" in
@@ -98,6 +113,7 @@ case "$cmd" in
     id="$(current)"; branch="rc-failed/$id"; base="$(meta base)"
     git checkout -q -b "$branch" && git add -A -- . && git commit -q --no-verify -m "wip($id): could not get green in $(meta round) rounds" && git checkout -q -
     git reset -q --hard "$base"
+    flush_rows
     log_row "FAILED after $(meta round) rounds" "work kept on $branch"
     touch "$state/human-needed"; set_role main
     echo "HUMAN NEEDED: work saved on $branch, tree reset to last green $(git rev-parse --short "$base")"
@@ -108,7 +124,7 @@ case "$cmd" in
     set_role main
     if [ "$(node -p "require('./$d/review.json').pass")" = true ]; then echo "review: pass"; exit 0; fi
     echo "REVIEW FAILED:"; sed 's/^/  /' "$d/review.json"
-    log_row "review failed" "$(node -p "require('./$d/review.json').issues.length") issue(s)"
+    pend_row "review failed" "$(node -p "require('./$d/review.json').issues.length") issue(s)"
     touch "$state/human-needed"
     exit 2
     ;;
@@ -118,6 +134,7 @@ case "$cmd" in
     acs="$(node -p "require('./$d/request.json').affected_acs.join(', ')")"
     eff="$(node -p "require('./$d/request.json').effective_from ?? 'all dates'")"
     node scripts/append-row.mjs spec/CHANGELOG.md 6 "$id" "$eff" "$(rule)" "$acs" "${tests:-see spec/ac.yaml}" "$(git rev-parse --short "$(meta red)") → (this commit)"
+    flush_rows
     log_row "green in $(meta round) round(s), review pass" "gate green"
     git add -A -- .
     AGENT_ROLE=human git commit -q -m "feat($id): $(rule)" || { echo "final commit refused by gate"; exit 1; }

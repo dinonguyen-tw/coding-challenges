@@ -24,7 +24,7 @@ Request: $ARGUMENTS
    - `scripts/wf.sh round`. Exit 0 = green, go on. Exit 1 = red, next round. Exit 3 or 4 = run `scripts/wf.sh fail`, tell the user what failed (`.ai-runs/<id>/gate-last.txt`) and stop.
 5. **Review.** `scripts/wf.sh task reviewer`, delegate to the `reviewer` subagent, write its reply unchanged to `.ai-runs/<id>/review.log`, run `scripts/wf.sh review .ai-runs/<id>/review.log`.
    Exit 2: show the issues and ask the user: one more coder round with these issues, or accept as is. Do not decide alone.
-6. **Record.** `scripts/wf.sh record`. It writes the changelog and ai-log rows and makes the `feat(...)` commit.
+6. **Record.** `scripts/wf.sh record`. It writes the changelog, moves the rows that waited in `.ai-runs/<id>/ai-log-rows.md` (review failed) into `docs/ai-log.md`, adds the outcome row and makes the `feat(...)` commit. Nothing writes `docs/ai-log.md` during coder rounds.
 7. **Report** in at most four lines: the rule, rounds used, what the gate or reviewer caught, the two commits.
    Then remind the user to fill the human column with the `ai-log` skill.
 

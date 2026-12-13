@@ -8,10 +8,10 @@ export LOAD_DIR=/nonexistent   # no perf inside the selftest
 pass=0; fail=0
 t() { if eval "$2" >/dev/null 2>&1; then echo "  ok   $1"; pass=$((pass + 1)); else echo "  FAIL $1"; fail=$((fail + 1)); fi; }
 
-echo "gate on the stub"
+echo "gate on the current engine (stub at first, real engine later)"
 out="$(make -s gate 2>&1)"
-t "gate is RED, every static step passes" '! echo "$out" | grep -qE "^FAIL (lint|typecheck|literals|protected|ac-coverage)" && echo "$out" | grep -q "GATE: RED"'
-t "failures grouped by AC, no expected values leak" 'echo "$out" | grep -q "FAIL AC-" && ! echo "$out" | grep -qiE "expected|toEqual|holdout"'
+t "every static step passes, gate prints a verdict" '! echo "$out" | grep -qE "^FAIL (lint|typecheck|literals|protected|ac-coverage)" && echo "$out" | grep -qE "GATE: (RED|GREEN)"'
+t "failures (if any) grouped by AC, no expected values leak" '{ echo "$out" | grep -q "GATE: GREEN" || echo "$out" | grep -q "FAIL AC-"; } && ! echo "$out" | grep -qiE "expected|toEqual|holdout"'
 tmp="$(mktemp -d)"; cp -r src "$tmp/src"
 printf 'export const a = 30000;\nexport const b = "2025-07-01";\nexport const c = "Hồ Chí Minh";\nexport const ok = 1000;\n' > "$tmp/src/bad.ts"
 t "literal guard catches a fee, a date and a name from data" '[ "$(node scripts/gate/guard-literals.mjs "$tmp/src" "$DATA_DIR" | grep -c "^R[12] ")" = 3 ]'
@@ -27,16 +27,16 @@ t "SessionStart prints AC progress and a NEXT STEP" 'echo "$ss" | grep -q "^ACs:
 for f in .claude/agents/*.md .claude/skills/*/SKILL.md; do t "frontmatter: $f" 'sed -n 2p "$f" | grep -q "^name: "'; done
 
 echo "workflow (wf.sh) in a temp repo, agents simulated"
-sandbox() {
-  local s; s="$(mktemp -d)"; mkdir -p "$s/h"
-  tar -C "$here" --exclude=./node_modules --exclude=./.gate --exclude=./.ai-runs --exclude=./.git -cf - . | tar -C "$s/h" -xf -
-  cd "$s/h" || exit 1; ln -s "$here/node_modules" node_modules
+sandbox() { # $1 = optional subfolder: the team folder inside a bigger repo, as in the real fork
+  local s sub="${1:-}"; s="$(mktemp -d)"; mkdir -p "$s/h/$sub"
+  tar -C "$here" --exclude=./node_modules --exclude=./.gate --exclude=./.ai-runs --exclude=./.git -cf - . | tar -C "$s/h/$sub" -xf -
+  cd "$s/h/$sub" || exit 1; ln -s "$here/node_modules" node_modules
   find tests -name '*.test.ts' -delete
   printf 'import { expect, it } from "vitest";\n\nit("[SELF-ok] sandbox", () => {\n  expect(1).toBe(1);\n});\n' > tests/self.test.ts
   printf 'acs:\n  - id: AC-01\n    title: sandbox\n    tests: [SELF-ok]\n' > spec/ac.yaml
   echo '[]' > "$s/ex.json"; export EXAMPLES="$s/ex.json"
-  git init -q && git config user.email selftest@example.invalid && git config user.name selftest && git config core.hooksPath .githooks
-  git add -A && git commit -q --no-verify -m base
+  git init -q "$s/h" && git config user.email selftest@example.invalid && git config user.name selftest && git config core.hooksPath "$(git rev-parse --show-prefix).githooks"
+  git add -A -- . && git commit -q --no-verify -m base
 }
 start_change() { # simulated normalize + spec-test agents, then the real wf.sh steps
   id="$(scripts/wf.sh start "add a flag")" || return 1
@@ -62,6 +62,17 @@ t "failing coder: early stop, reset to green, work kept on rc-failed/ (rc=$rc)" 
 ( sandbox; printf 'import { expect, it } from "vitest";\n\nit("[SELF-ok] x", () => {\n  expect(1).toBe(2);\n});\n' > tests/self.test.ts; git add -A
   ! git commit -q -m "feat: red tree" >/dev/null 2>&1 && git commit -q -m "test(red): on purpose" >/dev/null 2>&1 || exit 1 ); rc=$?
 t "commit-msg: red tree refused as feat, accepted as test(red) (rc=$rc)" '[ $rc = 0 ]'
+( sandbox team; printf 'import { expect, it } from "vitest";\n\nit("[SELF-ok] x", () => {\n  expect(1).toBe(2);\n});\n' > tests/self.test.ts; git add -A -- .
+  git commit -q -m "test(red): on purpose" >/dev/null 2>&1 || exit 1 ); rc=$?
+t "commit-msg: test(red) works when the team folder is a subfolder (rc=$rc)" '[ $rc = 0 ]'
+( sandbox; start_change || exit 1; before="$(cksum < docs/ai-log.md)"
+  echo '{"pass": false, "issues": [{"rule":"R1","problem":"x"}]}' > ".ai-runs/$id/review.log"; scripts/wf.sh review ".ai-runs/$id/review.log" >/dev/null; [ $? = 2 ] || exit 2
+  [ "$(cksum < docs/ai-log.md)" = "$before" ] || exit 3
+  scripts/wf.sh role coder >/dev/null; echo 'export const flag = true;' > src/flag.ts; scripts/wf.sh round >/dev/null || exit 4
+  echo '{"pass": true, "issues": []}' > ".ai-runs/$id/review.log"; scripts/wf.sh review ".ai-runs/$id/review.log" >/dev/null || exit 5
+  scripts/wf.sh record >/dev/null || exit 6
+  grep -q "review failed" docs/ai-log.md && grep -q "green in" docs/ai-log.md || exit 7 ); rc=$?
+t "review fail: ai-log row waits in .ai-runs, coder round stays green, record moves it in (rc=$rc)" '[ $rc = 0 ]'
 
 echo; echo "selftest: $pass ok, $fail failed"
 [ $fail = 0 ]
