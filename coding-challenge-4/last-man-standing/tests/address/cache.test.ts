@@ -1,10 +1,11 @@
 /**
- * Address cache: L1 = in-process LRU with a hard `max` (the hot path), L2 = SQLite on disk (survives restarts).
+ * Address cache: in-process LRU with a hard `max`. Nothing is written to disk.
  * Behaviour is checked through the resolver: a cache hit is an LLM call that did not happen.
  */
-import { mkdtempSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadBook } from "../../address-llm/src/book.js";
 import type { LlmClient } from "../../address-llm/src/llm.js";
@@ -42,37 +43,20 @@ describe("L1: in-process LRU", () => {
   });
 });
 
-describe("L2: SQLite on disk", () => {
-  const dbFile = (): string => join(mkdtempSync(join(tmpdir(), "addr-cache-")), "cache.db");
-  const stats = (r: Resolver) => r.stats();
-
-  it("writes each new LLM answer through to an SQLite file", async () => {
-    const file = dbFile();
-    const r = resolverWith({ llm: countingLlm(), cacheFile: file });
+describe("memory only (no database)", () => {
+  it("keeps only in-memory counters: no disk tier", async () => {
+    const r = resolverWith({ llm: countingLlm() });
     await r.resolve(text(0));
-    expect(readFileSync(file).subarray(0, 15).toString()).toBe("SQLite format 3");
-    expect(stats(r).l2Writes).toBe(1);
+    await r.resolve(text(0));
+    expect(Object.keys(r.stats()).sort()).toEqual(["l1Hits", "resolvedHits"]);
   });
 
-  it("serves answers again after a restart, without asking the LLM and without reading SQLite per request", async () => {
-    const file = dbFile();
-    await resolverWith({ llm: countingLlm(), cacheFile: file }).resolve(text(0)); // no save() call: write-through
-    const llm = countingLlm();
-    const r = resolverWith({ llm, cacheFile: file });
-    const again = await r.resolve(text(0));
-    expect(again.method).toBe("cache");
-    expect(llm.calls).toHaveLength(0);
-    expect(stats(r).l2Reads).toBe(0); // preloaded into L1 at start
-  });
-
-  it("reads SQLite only on an L1 miss (evicted entry), before asking the LLM", async () => {
-    const llm = countingLlm();
-    const r = resolverWith({ llm, cacheFile: dbFile(), cacheMax: 1 });
-    await r.resolve(text(0));
-    await r.resolve(text(1)); // evicts text(0) from L1; still in SQLite
-    await r.resolve(text(0));
-    expect(llm.calls).toHaveLength(2);
-    expect(stats(r).l2Reads).toBe(1);
+  it("./run.sh --recheck leaves no cache file behind", () => {
+    const cwd = mkdtempSync(join(tmpdir(), "cc4-nocache-"));
+    const team = resolve(__dirname, "../..");
+    const order = { order_id: "m", created_at: "2025-09-08", weight_g: 1000, from: { province: "zzqx" }, to: { province: "zzqx" } };
+    spawnSync(join(team, "run.sh"), [DATA_DIR, "--recheck"], { cwd, input: JSON.stringify(order) + "\n", encoding: "utf8", env: { ...process.env, CC4_LLM: "off" } });
+    expect(readdirSync(cwd)).toEqual([]);
   });
 });
 
